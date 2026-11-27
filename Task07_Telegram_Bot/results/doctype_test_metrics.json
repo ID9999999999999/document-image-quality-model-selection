@@ -1,0 +1,40 @@
+{
+  "n": 45,
+  "accuracy": 1.0,
+  "loss": 0.00582840433344245,
+  "macro_f1": 1.0,
+  "per_class": {
+    "INN": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "PASSPORT": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "SNILS": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      15,
+      0,
+      0
+    ],
+    [
+      0,
+      15,
+      0
+    ],
+    [
+      0,
+      0,
+      15
+    ]
+  ]
+}

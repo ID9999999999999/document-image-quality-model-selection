@@ -1,0 +1,7 @@
+Pillow>=10.0,<13
+PyYAML>=6.0,<7
+numpy>=1.26,<3
+ultralytics>=8.4,<9
+tensorflow-cpu>=2.16,<2.22
+python-telegram-bot>=21,<23
+pytest>=8,<9
