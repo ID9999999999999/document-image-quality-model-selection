@@ -1,4 +1,4 @@
-"""Single-process Telegram long-polling interface for DocumentPipeline."""
+"""Single-process Telegram interface for DocumentPipeline (polling or webhook)."""
 
 from __future__ import annotations
 
@@ -72,7 +72,31 @@ def main() -> None:
     app.bot_data["pipeline"] = pipeline
     app.add_handler(CommandHandler("start", start))
     app.add_handler(MessageHandler(filters.PHOTO | filters.Document.IMAGE, receive_image))
-    app.run_polling(allowed_updates=Update.ALL_TYPES)
+
+    mode = os.getenv("BOT_MODE", "polling").strip().lower()
+    if mode == "webhook":
+        external_url = os.getenv("RENDER_EXTERNAL_URL", "").rstrip("/")
+        secret = os.getenv("TELEGRAM_WEBHOOK_SECRET", "")
+        if not external_url.startswith("https://"):
+            raise SystemExit("Webhook mode requires Render's HTTPS RENDER_EXTERNAL_URL")
+        if len(secret) < 16:
+            raise SystemExit("Webhook mode requires TELEGRAM_WEBHOOK_SECRET (at least 16 chars)")
+        path = os.getenv("TELEGRAM_WEBHOOK_PATH", "telegram-updates").strip("/")
+        if not path:
+            raise SystemExit("TELEGRAM_WEBHOOK_PATH cannot be empty")
+        app.run_webhook(
+            listen="0.0.0.0",
+            port=int(os.getenv("PORT", "10000")),
+            url_path=path,
+            webhook_url=f"{external_url}/{path}",
+            secret_token=secret,
+            allowed_updates=Update.ALL_TYPES,
+            bootstrap_retries=-1,
+        )
+    elif mode == "polling":
+        app.run_polling(allowed_updates=Update.ALL_TYPES)
+    else:
+        raise SystemExit("BOT_MODE must be either 'polling' or 'webhook'")
 
 
 if __name__ == "__main__":
