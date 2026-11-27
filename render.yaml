@@ -1,13 +1,19 @@
 services:
-  - type: worker
-    name: document-quality-telegram-bot
+  - type: web
+    name: document-quality-telegram-free
     runtime: docker
-    plan: standard
+    plan: free
     region: singapore
     branch: task07-telegram-inference
     rootDir: Task07_Telegram_Bot
     dockerfilePath: Dockerfile
     autoDeploy: false
     envVars:
+      - key: BOT_MODE
+        value: webhook
+      - key: TELEGRAM_WEBHOOK_PATH
+        value: telegram-updates
       - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
         sync: false
