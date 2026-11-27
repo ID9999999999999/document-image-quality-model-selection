@@ -1,6 +1,6 @@
 # Task 7 — Telegram document classifier
 
-This folder contains the complete inference pipeline, Telegram polling interface, both trained checkpoints, tests, evaluation summaries, and deployment files.
+This folder contains the inference pipeline, Telegram interface, both trained checkpoints, tests, evaluation summaries, and deployment files.
 
 ## Pipeline
 
@@ -18,7 +18,7 @@ pytest -q
 python benchmark_cpu.py
 ```
 
-Set `TELEGRAM_BOT_TOKEN` as a secret environment variable, then run `python bot.py`. Run one polling process only. The token is intentionally not stored in this repository.
+By default, `python bot.py` uses long polling. Set `BOT_MODE=webhook` to run behind an HTTPS web service. Webhook mode requires `TELEGRAM_WEBHOOK_SECRET`; Render supplies `RENDER_EXTERNAL_URL` and `PORT`. Keep `TELEGRAM_BOT_TOKEN` and the webhook secret in private environment settings. Never commit them or paste them in chat.
 
 ## Models
 
@@ -34,7 +34,9 @@ Eleven unit tests pass. On the available CPU environment, mean end-to-end latenc
 
 ## Deployment
 
-`render.yaml` describes one Docker background worker in Singapore on Render's Standard plan, sized for both CPU model runtimes. Render requires the secret `TELEGRAM_BOT_TOKEN` to be set privately before the bot can poll Telegram. Do not paste the token into GitHub or chat. The bot is `@DocQualityGate2473986Bot`.
+`render.yaml` describes a Free Web Service using Telegram webhooks. Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_WEBHOOK_SECRET` as private environment variables before expecting the bot to respond. Render's Free Web Service has a 512 MB memory limit and can sleep when idle. This project loads both TensorFlow and PyTorch, so the free instance may run out of memory; successful startup and a real Telegram image test are required to confirm it works.
+
+The bot is `@DocQualityGate2473986Bot`.
 
 ## Limits
 
