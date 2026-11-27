@@ -1,43 +1,42 @@
-# Task 7 — Telegram document classifier
+# DocuCheck — Task 7 document classifier
 
-This folder contains the inference pipeline, Telegram interface, both trained checkpoints, tests, evaluation summaries, and deployment files.
+DocuCheck provides a responsive website and a Telegram bot for the same image-analysis pipeline. Each image goes through the quality gate first; the document-type classifier runs only when the image passes the configured quality threshold.
 
-## Pipeline
+## Website
 
-Telegram image → YOLOv8n quality gate → MobileNetV2 type classifier (INN / PASSPORT / SNILS) → JSON result. Low-quality images stop at the gate. Models load once at process startup.
-
-## Run locally
-
-Install CPU PyTorch first:
+The website lets a user choose or drop one image, preview it, and receive a quality decision, estimated document type, confidence scores, and processing time. It supports INN, Passport, and SNILS images.
 
 ```bash
-python -m pip install --index-url https://download.pytorch.org/whl/cpu \
-  torch==2.6.0+cpu torchvision==0.21.0+cpu
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-pytest -q
-python benchmark_cpu.py
+python webapp.py
 ```
 
-By default, `python bot.py` uses long polling. Set `BOT_MODE=webhook` to run behind an HTTPS web service. Webhook mode requires `TELEGRAM_WEBHOOK_SECRET`; Render supplies `RENDER_EXTERNAL_URL` and `PORT`. Keep `TELEGRAM_BOT_TOKEN` and the webhook secret in private environment settings. Never commit them or paste them in chat.
+Open `http://127.0.0.1:10000`. Uploaded bytes are analyzed in memory and are not written to a permanent upload directory. The result is an estimate; it does not verify document authenticity or identity.
 
-## Models
+## Pipeline and models
 
+- `pipeline.py`: model loading, image validation, quality gate, and structured JSON results.
+- `webapp.py`: Flask website routes and image-analysis API.
+- `templates/index.html` and `static/`: responsive upload, preview, loading, error, and result states.
+- `bot.py`: optional Telegram `/start`, upload, and response handlers.
 - `models/quality_best.pt`: Lab06 YOLOv8n-cls quality checkpoint.
-- `models/document_type.keras`: trained three-class MobileNetV2 classifier.
-- `models/labels.json`: output order: INN, PASSPORT, SNILS.
+- `models/document_type.keras`: three-class MobileNetV2 document classifier.
+- `config.yaml`: model paths, labels, threshold, upload size, and model versions.
 
-Training images are excluded from this repository.
+The quality gate runs first. It prevents document-type prediction when the photo is below the threshold. Both models load once on the first analysis request.
 
-## Verification
+The document-type classifier was initialized from the saved Lab06 MobileNetV2 checkpoint and fine-tuned for INN, Passport, and SNILS. Its class order is `INN`, `PASSPORT`, `SNILS`.
 
-Eleven unit tests pass. On the available CPU environment, mean end-to-end latency was 54.75 ms across 20 images (500 ms limit). The document-type model scored 100% on 45 held-out images (15 per class); this small synthetic test does not establish real-world performance.
+## Optional Telegram bot
+
+Set `TELEGRAM_BOT_TOKEN` as an environment secret, then run `python bot.py`. The default `BOT_MODE=polling` starts one polling process. `BOT_MODE=webhook` requires `TELEGRAM_WEBHOOK_SECRET` and a public HTTPS host. Never commit or paste these secrets into GitHub or chat.
+
+## Verification and limits
+
+Run `pytest -q` to execute the unit tests and `python benchmark_cpu.py` to run the CPU timing check. The document-type model scored 100% on 45 held-out images (15 per class); this small synthetic test does not establish real-world performance. The quality checkpoint was also trained on synthetic document photos. See `MODEL_CARD.md` for details.
 
 ## Deployment
 
-`render.yaml` describes a Free Web Service using Telegram webhooks. Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_WEBHOOK_SECRET` as private environment variables before expecting the bot to respond. Render's Free Web Service has a 512 MB memory limit and can sleep when idle. This project loads both TensorFlow and PyTorch, so the free instance may run out of memory; successful startup and a real Telegram image test are required to confirm it works.
-
-The bot is `@DocQualityGate2473986Bot`.
-
-## Limits
-
-The quality model was trained on synthetic document photos. The small type-classifier test set does not establish real-world accuracy. The pipeline classifies image quality and likely document type; it does not verify authenticity or identity. See `MODEL_CARD.md`.
+The Docker image starts the DocuCheck website, with `/health` for host checks and `/api/analyze` for image uploads. The Render Free Web Service configuration has 512 MB RAM and may sleep when idle. Because the pipeline loads TensorFlow and PyTorch models, the free instance may run out of memory; successful deployment and a real image test are required to confirm it works. Include both model checkpoints and exclude training images.
