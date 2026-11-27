@@ -1,17 +1,7 @@
 # Task 7 delivery status
 
-Completed in this package: the inference pipeline, config, real Telegram polling
-interface, quality and document-type checkpoints, eleven passing unit tests,
-20-image CPU benchmark, batch test predictions, model card, retrospective, and
-Dockerfile.
+Completed: quality-gated inference pipeline, configuration, Telegram polling interface, both deployment checkpoints, eleven passing tests, 20-image CPU benchmark, held-out predictions, model card, retrospective, and Docker/Render deployment configuration.
 
-The CPU benchmark passed: 54.75 ms mean over 20 images versus the 500 ms limit.
-The document-type test score is 100% on 45 source-separated images (15 per
-class); it is a small synthetic test set and does not establish real-world
-accuracy.
+The CPU benchmark averaged 54.75 ms across 20 images, below the 500 ms limit. The document-type model scored 100% on 45 source-separated synthetic test images (15 per class); this small test does not establish real-world performance.
 
-Two live-submission items still require account-side setup: a Telegram bot
-created with BotFather and its token stored as `TELEGRAM_BOT_TOKEN` in the host
-secret settings, plus the public username and a real live-request recording.
-The repository URL previously supplied was not available to the connected
-GitHub account, so no final repository tag was created from this workspace.
+Telegram bot created: @DocQualityGate2473986Bot. The host still needs the bot token saved as the private environment variable `TELEGRAM_BOT_TOKEN`, followed by a live /start and image test, a 30-second demo recording, and a final repository tag.

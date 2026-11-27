@@ -1,0 +1,13 @@
+services:
+  - type: worker
+    name: document-quality-telegram-bot
+    runtime: docker
+    plan: standard
+    region: singapore
+    branch: task07-telegram-inference
+    rootDir: Task07_Telegram_Bot
+    dockerfilePath: Dockerfile
+    autoDeploy: false
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
