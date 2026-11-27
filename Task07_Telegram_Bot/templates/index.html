@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="description" content="Analyse de la qualité et du type d’une image de document.">
+  <title>DocuCheck — Analyse de document</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="DocuCheck, accueil">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <span>docu<span class="brand-accent">check</span></span>
+    </a>
+    <div class="topbar-right">
+      <span class="status-pill"><span class="status-dot"></span> Outil de démonstration</span>
+      <button class="language-button" type="button" disabled aria-label="Langue française">FR</button>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="intro">
+      <div class="eyebrow"><span class="eyebrow-line"></span> CONTRÔLE VISUEL</div>
+      <h1>Une image nette.<br><span>Un résultat clair.</span></h1>
+      <p class="intro-copy">Vérifiez la qualité de votre image, puis obtenez une estimation de son type de document.</p>
+      <div class="steps" aria-label="Étapes d’analyse">
+        <div class="step"><span class="step-number">01</span><span>Qualité de l’image</span></div>
+        <span class="step-connector" aria-hidden="true"></span>
+        <div class="step"><span class="step-number">02</span><span>Type de document</span></div>
+      </div>
+    </section>
+
+    <section class="workspace" aria-label="Analyse d’image">
+      <div class="upload-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="section-label">VOTRE IMAGE</span>
+            <h2>Importer un document</h2>
+          </div>
+          <span class="file-limit">JPG · PNG · WEBP · TIFF</span>
+        </div>
+
+        <form id="upload-form">
+          <label class="dropzone" id="dropzone" for="file-input" tabindex="0">
+            <input id="file-input" name="file" type="file" accept="image/jpeg,image/png,image/webp,image/bmp,image/tiff,.jpg,.jpeg,.png,.webp,.bmp,.tif,.tiff" hidden>
+            <span class="upload-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none"><path d="M16 21V7m0 0-5 5m5-5 5 5M7 20v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="drop-title">Déposez votre image ici</span>
+            <span class="drop-subtitle">ou <span class="browse-link">parcourez vos fichiers</span></span>
+            <span class="drop-footnote">Une seule image · 10 Mo maximum</span>
+          </label>
+
+          <div class="selected-file" id="selected-file" hidden>
+            <img id="preview-image" alt="Aperçu du document">
+            <div class="selected-meta"><strong id="file-name"></strong><span id="file-size"></span></div>
+            <button class="remove-file" type="button" id="remove-file" aria-label="Retirer l’image">×</button>
+          </div>
+
+          <button class="analyze-button" id="analyze-button" type="submit" disabled>
+            <span class="button-spinner" aria-hidden="true"></span>
+            <span id="button-label">Analyser l’image</span>
+            <svg class="button-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </form>
+        <div class="privacy-note">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5 4 5v4.4c0 3.8 2.6 6.6 6 8.1 3.4-1.5 6-4.3 6-8.1V5l-6-2.5Z" stroke="currentColor" stroke-width="1.35"/><path d="m7.7 9.9 1.5 1.5 3.2-3.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>L’image est traitée pour l’analyse, puis le fichier temporaire est supprimé.</span>
+        </div>
+      </div>
+
+      <aside class="result-panel" id="result-panel" aria-live="polite">
+        <div class="panel-heading result-heading">
+          <div><span class="section-label">RÉSULTAT</span><h2>Votre analyse</h2></div>
+          <span class="result-state" id="result-state">EN ATTENTE</span>
+        </div>
+        <div class="empty-state" id="empty-state">
+          <div class="document-illustration" aria-hidden="true">
+            <div class="doc-back"></div><div class="doc-front"><i></i><i></i><i></i><b></b></div>
+            <span class="scan-corner corner-tl"></span><span class="scan-corner corner-br"></span>
+          </div>
+          <h3>Le résultat apparaîtra ici</h3>
+          <p>Ajoutez une image pour lancer les deux étapes de vérification.</p>
+        </div>
+        <div class="loading-state" id="loading-state" hidden>
+          <div class="loading-ring"></div><h3>Analyse en cours</h3><p>La qualité est vérifiée avant le type.</p>
+        </div>
+        <div class="error-state" id="error-state" hidden>
+          <span class="error-symbol">!</span><h3 id="error-title">Analyse impossible</h3><p id="error-message">Vérifiez l’image et réessayez.</p>
+        </div>
+        <div class="result-content" id="result-content" hidden>
+          <div class="result-banner" id="result-banner">
+            <span class="result-symbol" id="result-symbol"></span>
+            <div><span class="result-kicker" id="result-kicker"></span><strong id="result-title"></strong></div>
+          </div>
+          <div class="result-rows">
+            <div class="result-row"><span>Qualité de l’image</span><strong id="quality-value">—</strong></div>
+            <div class="result-row"><span>Confiance qualité</span><strong id="quality-confidence">—</strong></div>
+            <div class="result-row document-row"><span>Type estimé</span><strong id="document-type">—</strong></div>
+            <div class="result-row document-row"><span>Confiance du type</span><strong id="type-confidence">—</strong></div>
+          </div>
+          <div class="result-meta"><span>Temps de traitement</span><strong id="latency">—</strong></div>
+          <p class="disclaimer">Cette estimation classe l’image. Elle ne vérifie ni l’authenticité du document ni l’identité de son titulaire.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="supported-section">
+      <div class="supported-title"><span class="section-label">TYPES PRIS EN CHARGE</span><span>Classification indicative</span></div>
+      <div class="document-types">
+        <div class="type-item"><span class="type-icon inn-icon">INN</span><span><strong>INN</strong><small>Numéro fiscal</small></span></div>
+        <div class="type-item"><span class="type-icon passport-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M5 3.5h14v17H5zM8 7h8M8 10h8M12 13v4m-2-2h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Passport</strong><small>Passeport</small></span></div>
+        <div class="type-item"><span class="type-icon snils-icon">СНИЛС</span><span><strong>SNILS</strong><small>Document d’assurance</small></span></div>
+      </div>
+    </section>
+
+    <footer><span>DocuCheck <span class="footer-dot">·</span> Projet académique de vision par ordinateur</span><span>Les résultats sont des estimations du modèle.</span></footer>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>
