@@ -31,16 +31,44 @@ def validate(model_path, inputs, references, gate_index=None):
             assert (actual[gate_index] >= 0.5) == (expected[gate_index] >= 0.5)
     print(f"EXPORT_PARITY_OK {model_path.name} n={len(inputs)} synthetic inputs", flush=True)
 
+def transform_spec(transforms):
+    from torchvision import transforms as T
+    def dims(size):
+        return [int(size)] if isinstance(size, int) else [int(v) for v in size]
+    spec = []
+    for t in transforms.transforms:
+        if isinstance(t, T.Resize):
+            interp = t.interpolation.name
+            if interp == "NEAREST_EXACT":
+                interp = "NEAREST"
+            spec.append({"kind":"Resize", "size":dims(t.size),
+                         "interpolation":interp, "max_size":t.max_size})
+        elif isinstance(t, T.CenterCrop):
+            size = dims(t.size)
+            spec.append({"kind":"CenterCrop", "size":size*2 if len(size)==1 else size})
+        elif isinstance(t, T.ToTensor):
+            spec.append({"kind":"ToTensor"})
+        elif isinstance(t, T.Normalize):
+            spec.append({"kind":"Normalize", "mean":[float(v) for v in t.mean],
+                         "std":[float(v) for v in t.std]})
+        else:
+            raise ValueError(f"Unsupported checkpoint transform: {t!r}")
+    return spec
+
 def quality():
     from ultralytics import YOLO
     model = YOLO(str(MODELS / "quality_best.pt"))
     inputs, refs = [], []
     names = [str(model.names[i]).lower() for i in range(len(model.names))]
     assert set(names) == {"good", "bad"}
+    model.predict(Image.new("RGB", (224,224)), verbose=False, device="cpu")[0]
+    spec = transform_spec(model.predictor.transforms)
+    print("CHECKPOINT_PREPROCESS", json.dumps(spec), flush=True)
+    (OUT / "quality.preprocess.json").write_text(json.dumps(spec))
     for im in samples():
         result = model.predict(im, verbose=False, device="cpu")[0]
-        x = quality_input(im)
-        reference_x = model.predictor.transforms(im).unsqueeze(0).numpy()
+        x = quality_input(im, spec)
+        reference_x = model.predictor.preprocess([np.ascontiguousarray(np.asarray(im)[:,:,::-1])]).cpu().numpy()
         np.testing.assert_allclose(x, reference_x, atol=1e-6, rtol=0)
         inputs.append(x)
         refs.append(result.probs.data.cpu().numpy().copy())

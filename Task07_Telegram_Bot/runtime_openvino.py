@@ -2,24 +2,46 @@
 import json
 from pathlib import Path
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 import openvino as ov
 
 CPU_CONFIG = {"PERFORMANCE_HINT": "LATENCY", "INFERENCE_NUM_THREADS": 1,
               "NUM_STREAMS": 1, "INFERENCE_PRECISION_HINT": "f32"}
 
-def quality_input(image, size=224):
-    # Equivalent to torchvision Resize(short edge), CenterCrop, ToTensor.
-    w, h = image.size
-    if w <= h:
-        target = (size, int(size * h / w))
-    else:
-        target = (int(size * w / h), size)
-    resized = image.resize(target, Image.Resampling.BILINEAR)
-    left = int(round((target[0] - size) / 2.0))
-    top = int(round((target[1] - size) / 2.0))
-    arr = np.asarray(resized.crop((left, top, left + size, top + size)), dtype=np.float32)
-    return np.ascontiguousarray((arr / np.float32(255.0)).transpose(2, 0, 1)[None])
+def quality_input(image, spec):
+    # Reproduce the exact deterministic transforms stored in the checkpoint.
+    value = image.convert("RGB")
+    for step in spec:
+        kind = step["kind"]
+        if kind == "Resize":
+            w, h = value.size
+            size = step["size"]
+            if len(size) == 1:
+                short, long = min(w, h), max(w, h)
+                new_short, new_long = size[0], int(size[0] * long / short)
+                limit = step.get("max_size")
+                if limit is not None and new_long > limit:
+                    new_short, new_long = int(limit * new_short / new_long), limit
+                target = (new_short, new_long) if w <= h else (new_long, new_short)
+            else:
+                target = (size[1], size[0])
+            value = value.resize(target, Image.Resampling[step["interpolation"]])
+        elif kind == "CenterCrop":
+            h, w = step["size"]
+            iw, ih = value.size
+            dw, dh = max(0, w-iw), max(0, h-ih)
+            if dw or dh:
+                value = ImageOps.expand(value, (dw//2, dh//2, (dw+1)//2, (dh+1)//2), fill=0)
+            iw, ih = value.size
+            left, top = int(round((iw-w)/2.0)), int(round((ih-h)/2.0))
+            value = value.crop((left, top, left+w, top+h))
+        elif kind == "ToTensor":
+            value = (np.asarray(value, dtype=np.float32) / np.float32(255.0)).transpose(2,0,1)
+        elif kind == "Normalize":
+            value = (value - np.asarray(step["mean"], dtype=np.float32)[:,None,None]) / np.asarray(step["std"], dtype=np.float32)[:,None,None]
+        else:
+            raise ValueError(f"Unsupported preprocessing operation: {kind}")
+    return np.ascontiguousarray(value[None], dtype=np.float32)
 
 def doctype_input(image, size=224):
     return np.asarray(image.resize((size, size)), dtype=np.float32)[None]
@@ -33,6 +55,7 @@ class OpenVINOModels:
         self.doctype_request = self.doctype.create_infer_request()
         self.names = json.loads(Path(quality_path).with_suffix(".labels.json").read_text())
         self.good = self.names.index("good")
+        self.quality_spec = json.loads(Path(quality_path).with_suffix(".preprocess.json").read_text())
         self.labels = labels
         self.size = size
         # Warm both models before accepting requests.
@@ -40,7 +63,7 @@ class OpenVINOModels:
         self.predict_doctype(Image.new("RGB", (size, size)))
 
     def predict_quality(self, image):
-        p = self.quality_request.infer({0: quality_input(image, self.size)})[self.quality.output(0)].reshape(-1)
+        p = self.quality_request.infer({0: quality_input(image, self.quality_spec)})[self.quality.output(0)].reshape(-1)
         if p.size != len(self.names) or not np.isfinite(p).all():
             raise ValueError("Invalid quality output")
         return float(p[self.good]), float(p.max())
