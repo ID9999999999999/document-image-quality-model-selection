@@ -1,14 +1,14 @@
 # DocuCheck
 
-Document image quality and type classification.
+Document image quality and type classification — public website.
 
-[Live website](https://docucheck-dbev.onrender.com/) · [Final release](https://github.com/ID9999999999999/document-image-quality-model-selection/releases/tag/final) · [30-second demo](Task07_Telegram_Bot/demo_final.mp4)
+[**Live website**](https://docucheck-dbev.onrender.com/) · [Final release](https://github.com/ID9999999999999/document-image-quality-model-selection/releases/tag/final) · [30-second demo](application/demo_final.mp4) · [Report and coursework](https://drive.google.com/drive/folders/1id2pTjvu1SnNwshRJjRc-Teno5AGGBIg)
 
 | Part | Contents |
 |---|---|
-| [Application](Task07_Telegram_Bot/) | Final pipeline, models, tests and deployment |
+| [Application](application/) | Website, two models, tests and deployment instructions |
 | [Research](research/) | Dataset protocol, model comparison and experiments |
 
-**Final evidence:** 26 tests passed; 20/20 synthetic regression decisions correct; 3/3 invalid-file errors; mean server pipeline latency 80.81 ms (limit 500 ms). These deployment samples are not all held out from training. See the [original quality-model evaluation](research/results/Final_Report.md) and [final API records](Task07_Telegram_Bot/results/final_mixed_verification/evaluation.json).
+**Final deployment:** 26 build tests passed; 20/20 synthetic regression decisions; 3/3 invalid-file errors; mean server pipeline latency 80.81 ms (limit 500 ms). These samples are not all held out from training. See [submission checklist](application/SUBMISSION.md), [model card](application/MODEL_CARD.md) and [research results](research/results/Final_Report.md).
 
-This branch is the compact submission view. The complete original snapshot remains at [tag `final`](https://github.com/ID9999999999999/document-image-quality-model-selection/tree/final), and the Render deployment branch is unchanged.
+The original reproducible release and live deployment source remain unchanged.

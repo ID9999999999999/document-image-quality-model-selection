@@ -1,0 +1,1 @@
+"""DocuCheck website application."""

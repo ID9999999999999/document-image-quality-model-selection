@@ -1,0 +1,21 @@
+{
+  "basis": "Join image IDs to research/input_metadata/metadata.jsonl (1800 records) and research/results/yolov8n/predictions.json (540 validation/test records); known IDs absent from validation/test are training.",
+  "actual_lab06_split": {
+    "final_mixed": {
+      "train": 14,
+      "val": 2,
+      "test": 4
+    },
+    "multiclass": {
+      "train": 23,
+      "val": 2,
+      "test": 5
+    },
+    "original_public_valid": {
+      "train": 20,
+      "val": 0,
+      "test": 0
+    }
+  },
+  "interpretation": "Deployment regression, not independent accuracy estimation. Raw records unchanged."
+}
