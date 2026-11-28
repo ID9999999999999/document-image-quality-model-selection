@@ -16,8 +16,8 @@ Verified deployed code: cb840f4ba33fca183598f777990bf80bc464d2f5 (Render dep-dc5
 | R4: deployment | Live; classroom demonstration pending |
 | R4: secrets | 52 delivery-related text files scanned, zero pattern matches; full repository/history/dependencies not audited |
 | R5: documentation | README, MODEL_CARD, concise retrospective prepared |
-| 30-second screen recording | Pending user recording |
-| Git tag final | Pending final evidence |
+| 30-second screen recording | Included: demo_final.mp4 (30-second excerpt of actual public website recording) |
+| Git tag final | Pending creation of Git tag `final` |
 | Official submission / acceptance | Not confirmed |
 
 ## Limits and history
