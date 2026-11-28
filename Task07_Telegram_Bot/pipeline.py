@@ -71,10 +71,8 @@ class DocumentPipeline:
         self.doctype_predictor = doctype_predictor
         self.quality_model = quality_model
         self.doctype_model = doctype_model
-        self._isolated_runtimes = all((
-            quality_model is None, doctype_model is None,
-            quality_predictor is None, doctype_predictor is None,
-        ))
+        # Cache both production models in this worker for reuse across requests.
+        self._isolated_runtimes = False
         self.model_load_error: str | None = None
 
         if self._isolated_runtimes:
