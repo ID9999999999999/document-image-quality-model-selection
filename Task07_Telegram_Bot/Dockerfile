@@ -10,4 +10,5 @@ RUN apt-get update \
       torch==2.6.0+cpu torchvision==0.21.0+cpu \
     && pip install --no-cache-dir -r requirements.txt
 COPY . .
+RUN python -m pytest -q tests
 CMD ["sh", "web_entrypoint.sh"]

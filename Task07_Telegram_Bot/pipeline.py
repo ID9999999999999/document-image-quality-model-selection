@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import io
 import json
+import logging
 import os
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
@@ -20,6 +22,26 @@ from PIL import Image, UnidentifiedImageError
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
 DOCUMENT_CLASSES = {"INN", "PASSPORT", "SNILS"}
 _INFERENCE_LOCK = threading.Lock()
+_PROFILE_LOG = logging.getLogger("gunicorn.error")
+
+
+@contextmanager
+def _profile(stage: str):
+    started = time.perf_counter()
+    try:
+        yield
+    finally:
+        elapsed_ms = (time.perf_counter() - started) * 1000
+        rss_kib = None
+        try:
+            with open("/proc/self/status", encoding="utf-8") as stream:
+                for line in stream:
+                    if line.startswith("VmRSS:"):
+                        rss_kib = int(line.split()[1])
+                        break
+        except (OSError, ValueError):
+            pass
+        _PROFILE_LOG.info("PROFILE stage=%s elapsed_ms=%.3f process_rss_kib=%s", stage, elapsed_ms, rss_kib)
 
 
 class PipelineError(RuntimeError):
@@ -87,8 +109,10 @@ class DocumentPipeline:
                 self.model_load_error = f"Quality model is missing: {self.quality_model_path}"
             else:
                 try:
-                    from ultralytics import YOLO
-                    self.quality_model = YOLO(str(self.quality_model_path))
+                    with _profile("quality_import"):
+                        from ultralytics import YOLO
+                    with _profile("quality_load"):
+                        self.quality_model = YOLO(str(self.quality_model_path))
                 except Exception as exc:
                     self.model_load_error = f"Could not load quality model: {exc}"
 
@@ -99,10 +123,12 @@ class DocumentPipeline:
                 )
             else:
                 try:
-                    from tensorflow import keras
-                    self.doctype_model = keras.models.load_model(
-                        self.doctype_model_path, compile=False
-                    )
+                    with _profile("doctype_import"):
+                        from tensorflow import keras
+                    with _profile("doctype_load"):
+                        self.doctype_model = keras.models.load_model(
+                            self.doctype_model_path, compile=False
+                        )
                 except Exception as exc:
                     self.model_load_error = self.model_load_error or (
                         f"Could not load document-type model: {exc}"
@@ -121,7 +147,8 @@ class DocumentPipeline:
         result = self._empty_result(filename)
 
         try:
-            image = self._open_image(source)
+            with _profile("image_decode"):
+                image = self._open_image(source)
         except ValueError as exc:
             result.update(status="error", reason="unsupported_file", error=str(exc))
             return self._finish(result, started)
@@ -134,14 +161,16 @@ class DocumentPipeline:
             return self._finish(result, started)
 
         try:
-            p_good, quality_confidence = self._predict_quality(image)
+            with _profile("quality_inference"):
+                p_good, quality_confidence = self._predict_quality(image)
             result["quality"] = "good" if p_good >= self.threshold else "bad"
             result["quality_confidence"] = quality_confidence
             if p_good < self.threshold:
                 result.update(status="rejected", reason="poor_quality")
                 return self._finish(result, started)
 
-            document_type, confidence = self._predict_doctype(image)
+            with _profile("doctype_inference"):
+                document_type, confidence = self._predict_doctype(image)
             result.update(
                 status="accepted",
                 reason=None,
@@ -231,7 +260,8 @@ class DocumentPipeline:
             size = int(self.config.get("image_size", 224))
             resized = image.resize((size, size))
             batch = np.asarray(resized, dtype="float32")[None, ...]
-            probs = self.doctype_model.predict(batch, verbose=0)[0].tolist()
+            # Single-image inference does not require the Keras predict data adapter.
+            probs = np.asarray(self.doctype_model(batch, training=False))[0].tolist()
             if len(probs) != len(self.doctype_labels):
                 raise PipelineError("Document classifier output count does not match labels")
             index = max(range(len(probs)), key=probs.__getitem__)
@@ -292,5 +322,6 @@ class DocumentPipeline:
     @staticmethod
     def _finish(result: dict[str, Any], started: float) -> dict[str, Any]:
         result["latency_ms"] = round((time.perf_counter() - started) * 1000.0, 3)
+        _PROFILE_LOG.info("PROFILE stage=pipeline_total elapsed_ms=%.3f status=%s", result["latency_ms"], result["status"])
         return result
 

@@ -124,3 +124,20 @@ def test_missing_model_is_returned_as_structured_error(tmp_path):
     assert result["status"] == "error"
     assert result["reason"] is None
     assert "model is missing" in result["error"]
+
+
+def test_keras_single_image_call_matches_predict():
+    """Check the real deployed classifier on deterministic synthetic inputs."""
+    from pathlib import Path
+    import numpy as np
+    tf = pytest.importorskip("tensorflow")
+    model_path = Path(__file__).resolve().parents[1] / "models" / "document_type.keras"
+    assert model_path.is_file()
+    model = tf.keras.models.load_model(model_path, compile=False)
+    rng = np.random.default_rng(42)
+    for batch in (np.zeros((1, 224, 224, 3), dtype=np.float32),
+                  rng.integers(0, 256, (1, 224, 224, 3)).astype(np.float32)):
+        expected = model.predict(batch, verbose=0)
+        actual = np.asarray(model(batch, training=False))
+        np.testing.assert_allclose(actual, expected, rtol=1e-5, atol=1e-6)
+        assert np.argmax(actual) == np.argmax(expected)

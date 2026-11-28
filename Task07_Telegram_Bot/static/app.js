@@ -129,7 +129,7 @@
     const deadline = Date.now() + 5 * 60 * 1000;
     let temporaryFailures = 0;
     while (Date.now() < deadline) {
-      await delay(1800);
+      await delay(750);
       try {
         const response = await fetch(`/api/analyze/${encodeURIComponent(jobId)}`);
         const result = await readJson(response);

@@ -18,6 +18,7 @@ from pipeline import ALLOWED_EXTENSIONS, DocumentPipeline, PipelineError
 
 def create_app(pipeline: Any | None = None) -> Flask:
     app = Flask(__name__)
+    app.logger.setLevel("INFO")
     upload_limit = int(os.getenv("MAX_UPLOAD_BYTES", "10000000"))
     app.config["MAX_UPLOAD_BYTES"] = upload_limit
     # Permit multipart headers and boundaries in addition to the image bytes.
@@ -36,8 +37,14 @@ def create_app(pipeline: Any | None = None) -> Flask:
             app.extensions["document_pipeline"] = current
         return current
 
-    def run_analysis(pipeline_instance: Any, image_bytes: bytes, filename: str) -> dict[str, Any]:
+    def run_analysis(image_bytes: bytes, filename: str, queued_at: float) -> dict[str, Any]:
+        started = time.perf_counter()
+        pipeline_instance = get_pipeline()
+        ready = time.perf_counter()
         result = pipeline_instance.run(image_bytes)
+        app.logger.info("PROFILE stage=web_analysis queue_ms=%.3f setup_ms=%.3f total_ms=%.3f",
+                        (started - queued_at) * 1000, (ready - started) * 1000,
+                        (time.perf_counter() - queued_at) * 1000)
         result["file"] = filename
         if result.get("status") == "error" and result.get("error"):
             # Keep internal model/runtime details in server logs only.
@@ -72,10 +79,9 @@ def create_app(pipeline: Any | None = None) -> Flask:
             return jsonify({"error": f"The image is larger than the {limit // 1_000_000} MB limit."}), 413
 
         try:
-            pipeline_instance = get_pipeline()
             job_id = uuid.uuid4().hex
             future = app.extensions["analysis_executor"].submit(
-                run_analysis, pipeline_instance, image_bytes, filename
+                run_analysis, image_bytes, filename, time.perf_counter()
             )
             jobs = app.extensions["analysis_jobs"]
             lock = app.extensions["analysis_jobs_lock"]
