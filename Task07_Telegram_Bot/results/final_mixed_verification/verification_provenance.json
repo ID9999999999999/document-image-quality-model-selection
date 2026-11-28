@@ -1,0 +1,23 @@
+{
+  "deployed_code_commit": "cb840f4ba33fca183598f777990bf80bc464d2f5",
+  "render_deploy": "dep-dc5i9449v7es73amb57g",
+  "verified_utc": "2026-11-28",
+  "manifest_matches": 20,
+  "distinct_source_ids": 20,
+  "quality_threshold": 0.9,
+  "chosen_threshold": 0.1,
+  "pytest_passed": 26,
+  "pytest_warnings": 1,
+  "source": "User-uploaded JSON from live endpoint; parsed values preserved; upload original byte hashes not asserted for repository text serialization.",
+  "post_threshold_multiclass_console_report": {
+    "n": 30,
+    "correct": 30,
+    "mean_latency_ms": 143.6229,
+    "mean_http_ms": 1344.5502599992324,
+    "evidence": "user-reported console output only; raw JSON not archived for this rerun"
+  },
+  "limitations": [
+    "Synthetic fixed quality test subset; document-type training membership not verified",
+    "The 20-image mixed test and 30-image multiclass test overlap in sources; do not aggregate as independent observations."
+  ]
+}
