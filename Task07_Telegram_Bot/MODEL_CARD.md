@@ -76,7 +76,7 @@ Release: cbea469768be8df462fc609ce300400d27a5d3fe
 
 Live timings are server pipeline time, not network or cold-start time. Two observations cannot establish the required 20-sample mean or a population latency distribution. The parity inputs are not a held-out accuracy dataset. No INT8 quantization was applied. Original checkpoint metrics are unchanged, and post-export held-out accuracy has not been independently measured.
 
-The deployed P(good) threshold is 0.50. Bonus 5B's candidate 0.10 is a threshold on P(bad), not P(good); its adoption is pending an explicit policy decision.
+The original release used 0.50 on P(good). The final release implements Bonus 5B's 0.10 on P(bad); see final R1.3 policy below.
 
 ## Batch smoke verification (release 87aec02)
 
@@ -92,11 +92,11 @@ Three uploaded synthetic INN examples were visibly sideways. Original Keras repo
 
 ## Live rotation regression retest
 
-Release 2545ddea passed 22 pytest tests and was live on 28 November 2026 UTC. On the same public INN sample set used to diagnose rotation, quality decisions remained 20/20, invalid files 3/3, and document type improved from 7/10 to 10/10. The three prior PASSPORT errors became INN. Mean pipeline latency 135.77935 ms (accepted mean 238.3555 ms; rejected mean 33.2032 ms), max 488.042 ms, mean HTTP 928.4242 ms. The 500 ms mean latency requirement passes. Raw regression evidence is in results/rotation_verification/. This is a targeted retest of development examples, not independent accuracy validation. Passport and SNILS remain untested on the new policy. The two observed timing runs are not a controlled overhead comparison.
+Release 2545ddea passed 22 pytest tests and was live on 28 November 2026 UTC. On the same public INN sample set used to diagnose rotation, quality decisions remained 20/20, invalid files 3/3, and document type improved from 7/10 to 10/10. The three prior PASSPORT errors became INN. Mean pipeline latency 135.77935 ms (accepted mean 238.3555 ms; rejected mean 33.2032 ms), max 488.042 ms, mean HTTP 928.4242 ms. The 500 ms mean latency requirement passes. Raw regression evidence is in results/rotation_verification/. This is a targeted retest of development examples, not independent accuracy validation. Passport and SNILS were subsequently tested in the multiclass verification below. The two observed timing runs are not a controlled overhead comparison.
 
 ## Split provenance audit
 
-The original public INN good-image batch was cross-checked against input_metadata/metadata.jsonl: nine files belong to the quality model's train split and one to its validation split; ten images represent only four source IDs. Therefore the 70% to 100% rotation result is strictly a regression check, not a held-out quality evaluation. Document-type train membership remains unverified. verify_multiclass.py selects 30 predeclared synthetic good-quality images from the quality test split (10 per class, 30 distinct source IDs), with known rotations. Run it against the original dataset directory or ZIP to test the live endpoint. This is a separate quality-test-split evaluation and does not establish independence from the document-type head's training unless its source manifest is recovered. No new evaluation results yet.
+The original public INN good-image batch was cross-checked against input_metadata/metadata.jsonl: nine files belong to the quality model's train split and one to its validation split; ten images represent only four source IDs. Therefore the 70% to 100% rotation result is strictly a regression check, not a held-out quality evaluation. Document-type train membership remains unverified. verify_multiclass.py selects 30 predeclared synthetic good-quality images from the quality test split (10 per class, 30 distinct source IDs), with known rotations. Run it against the original dataset directory or ZIP to test the live endpoint. This is a separate quality-test-split evaluation and does not establish independence from the document-type head's training unless its source manifest is recovered. The subsequent evaluation is recorded below.
 
 ## Live multiclass test-split verification
 
@@ -104,7 +104,7 @@ User-run live rotation-release test on 28 November 2026 UTC: 30/30 accepted and 
 
 ## Final R1.3 threshold policy
 
-The instructor requires the Bonus 5B chosen threshold when completed. The validation-only selected threshold is 0.10 on P(bad), equivalent for a binary softmax to accepting only when P(good) > 0.90 (equality rejects; finite-precision probabilities may affect numerical boundaries). Both configs record chosen_threshold: 0.10, threshold_positive_class: bad and quality_threshold: 0.90. The pipeline checks consistency. Quality confidence now denotes the probability of the reported quality class rather than always the argmax score, because the cost-sensitive gate can reject images even when good is the argmax. No retraining or test-based tuning. The prior 0.50 results are historical; a fresh live mixed-quality benchmark is required. The validation candidate is not a real-world calibrated threshold.
+The instructor requires the Bonus 5B chosen threshold when completed. The validation-only selected threshold is 0.10 on P(bad), equivalent for a binary softmax to accepting only when P(good) > 0.90 (equality rejects; finite-precision probabilities may affect numerical boundaries). Both configs record chosen_threshold: 0.10, threshold_positive_class: bad and quality_threshold: 0.90. The pipeline checks consistency. Quality confidence now denotes the probability of the reported quality class rather than always the argmax score, because the cost-sensitive gate can reject images even when good is the argmax. No retraining or test-based tuning. The prior 0.50 results are historical; the subsequent live mixed-quality benchmark is documented below. The validation candidate is not a real-world calibrated threshold.
 
 ## Final live verification — Bonus 5B release
 

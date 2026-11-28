@@ -2,6 +2,10 @@
 
 Public website: https://docucheck-dbev.onrender.com/
 
+## Submission
+
+Start with [SUBMISSION.md](SUBMISSION.md) for the exact final-task deliverables. [predictions.json](predictions.json) contains the final 23 unwrapped API results. The latest release passed 26 tests; the live 20-image mean was 80.80605 ms. Earlier experiments below are historical.
+
 ## Architecture
 
 ```mermaid
@@ -36,7 +40,7 @@ In Render choose a Docker web service, repository branch `task07-telegram-infere
 
 - Original CPU benchmark: 20 samples, 54.7504 ms mean (different environment and runtime).
 - Deployed OpenVINO release cbea469: 15 pytest tests passed; seven deterministic parity inputs per model; runtime smoke passed.
-- Two observed live accepted requests: 262.655 and 38.796 ms of pipeline processing, not network time. A 20-image live benchmark is still required for the optimized host.
+- Two observed live accepted requests: 262.655 and 38.796 ms of pipeline processing, not network time. A subsequent 20-image live benchmark is documented in Final live verification below.
 - `verify_release.py` runs the real optimized model pipeline on 20 generated synthetic fixtures plus two invalid-file cases, writes structured batch predictions and reports timing. For a meaningful held-out test, supply 20+ source-independent document photos using --samples. See MODEL_CARD.md and DELIVERY_STATUS.md.
 
 The website is the selected public interface. Telegram is optional and is not required for submission. Results are model predictions, not authentication. Use synthetic or authorized non-sensitive samples. Free Render may sleep when idle.
@@ -61,11 +65,11 @@ Three uploaded synthetic INN examples were visibly sideways. Original Keras repo
 
 ## Live rotation regression retest
 
-Release 2545ddea passed 22 pytest tests and was live on 28 November 2026 UTC. On the same public INN sample set used to diagnose rotation, quality decisions remained 20/20, invalid files 3/3, and document type improved from 7/10 to 10/10. The three prior PASSPORT errors became INN. Mean pipeline latency 135.77935 ms (accepted mean 238.3555 ms; rejected mean 33.2032 ms), max 488.042 ms, mean HTTP 928.4242 ms. The 500 ms mean latency requirement passes. Raw regression evidence is in results/rotation_verification/. This is a targeted retest of development examples, not independent accuracy validation. Passport and SNILS remain untested on the new policy. The two observed timing runs are not a controlled overhead comparison.
+Release 2545ddea passed 22 pytest tests and was live on 28 November 2026 UTC. On the same public INN sample set used to diagnose rotation, quality decisions remained 20/20, invalid files 3/3, and document type improved from 7/10 to 10/10. The three prior PASSPORT errors became INN. Mean pipeline latency 135.77935 ms (accepted mean 238.3555 ms; rejected mean 33.2032 ms), max 488.042 ms, mean HTTP 928.4242 ms. The 500 ms mean latency requirement passes. Raw regression evidence is in results/rotation_verification/. This is a targeted retest of development examples, not independent accuracy validation. Passport and SNILS were subsequently tested in the multiclass verification below. The two observed timing runs are not a controlled overhead comparison.
 
 ## Split provenance audit
 
-The original public INN good-image batch was cross-checked against input_metadata/metadata.jsonl: nine files belong to the quality model's train split and one to its validation split; ten images represent only four source IDs. Therefore the 70% to 100% rotation result is strictly a regression check, not a held-out quality evaluation. Document-type train membership remains unverified. verify_multiclass.py selects 30 predeclared synthetic good-quality images from the quality test split (10 per class, 30 distinct source IDs), with known rotations. Run it against the original dataset directory or ZIP to test the live endpoint. This is a separate quality-test-split evaluation and does not establish independence from the document-type head's training unless its source manifest is recovered. No new evaluation results yet.
+The original public INN good-image batch was cross-checked against input_metadata/metadata.jsonl: nine files belong to the quality model's train split and one to its validation split; ten images represent only four source IDs. Therefore the 70% to 100% rotation result is strictly a regression check, not a held-out quality evaluation. Document-type train membership remains unverified. verify_multiclass.py selects 30 predeclared synthetic good-quality images from the quality test split (10 per class, 30 distinct source IDs), with known rotations. Run it against the original dataset directory or ZIP to test the live endpoint. This is a separate quality-test-split evaluation and does not establish independence from the document-type head's training unless its source manifest is recovered. The subsequent evaluation is recorded below.
 
 ## Live multiclass test-split verification
 
@@ -73,7 +77,7 @@ User-run live rotation-release test on 28 November 2026 UTC: 30/30 accepted and 
 
 ## Final R1.3 threshold policy
 
-The instructor requires the Bonus 5B chosen threshold when completed. The validation-only selected threshold is 0.10 on P(bad), equivalent for a binary softmax to accepting only when P(good) > 0.90 (equality rejects; finite-precision probabilities may affect numerical boundaries). Both configs record chosen_threshold: 0.10, threshold_positive_class: bad and quality_threshold: 0.90. The pipeline checks consistency. Quality confidence now denotes the probability of the reported quality class rather than always the argmax score, because the cost-sensitive gate can reject images even when good is the argmax. No retraining or test-based tuning. The prior 0.50 results are historical; a fresh live mixed-quality benchmark is required. The validation candidate is not a real-world calibrated threshold.
+The instructor requires the Bonus 5B chosen threshold when completed. The validation-only selected threshold is 0.10 on P(bad), equivalent for a binary softmax to accepting only when P(good) > 0.90 (equality rejects; finite-precision probabilities may affect numerical boundaries). Both configs record chosen_threshold: 0.10, threshold_positive_class: bad and quality_threshold: 0.90. The pipeline checks consistency. Quality confidence now denotes the probability of the reported quality class rather than always the argmax score, because the cost-sensitive gate can reject images even when good is the argmax. No retraining or test-based tuning. The prior 0.50 results are historical; the subsequent live mixed-quality benchmark is documented below. The validation candidate is not a real-world calibrated threshold.
 
 ## Final live verification — Bonus 5B release
 
