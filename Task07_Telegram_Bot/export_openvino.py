@@ -88,9 +88,15 @@ def doctype():
     @tf.function(input_signature=[tf.TensorSpec([1,224,224,3], tf.float32)])
     def serving(x):
         return {"probabilities": model(x, training=False)}
+    # Freeze resource variables into Const nodes before OpenVINO conversion.
+    from tensorflow.python.framework.convert_to_constants import convert_variables_to_constants_v2
+    frozen = convert_variables_to_constants_v2(serving.get_concrete_function())
     with tempfile.TemporaryDirectory() as tmp:
-        tf.saved_model.save(model, tmp, signatures={"serving_default": serving})
-        converted = ov.convert_model(tmp)
+        graph_path = Path(tmp) / "doctype.pb"
+        graph_path.write_bytes(frozen.graph.as_graph_def(add_shapes=True).SerializeToString())
+        converted = ov.convert_model(str(graph_path),
+                                     input=[frozen.inputs[0].name],
+                                     output=[frozen.outputs[0].name])
         ov.save_model(converted, OUT / "doctype.xml", compress_to_fp16=False)
     validate(OUT / "doctype.xml", inputs, refs)
 
