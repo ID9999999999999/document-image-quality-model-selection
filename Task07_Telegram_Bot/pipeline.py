@@ -31,12 +31,10 @@ def _version_for(path: str) -> str:
 
 
 class DocumentPipeline:
-    """Runs quality-gated document classification with isolated model runtimes.
+    """Runs quality-gated classification with models cached in memory.
 
-    ``quality_model`` and ``doctype_model`` are injectable for unit tests. The
-    In production, each model runs in a short-lived subprocess. This prevents
-    TensorFlow and PyTorch from occupying memory at the same time on small
-    hosts. Injected models/predictors remain available for tests.
+    Production models are loaded once when the pipeline is created and reused
+    for every analysis request. Models and predictors are injectable for tests.
     """
 
     def __init__(
@@ -72,10 +70,8 @@ class DocumentPipeline:
         self.doctype_predictor = doctype_predictor
         self.quality_model = quality_model
         self.doctype_model = doctype_model
-        self._isolated_runtimes = all((
-            quality_model is None, doctype_model is None,
-            quality_predictor is None, doctype_predictor is None,
-        ))
+        # Keep production models resident and reuse them across requests.
+        self._isolated_runtimes = False
         self.model_load_error: str | None = None
 
         if self._isolated_runtimes:
