@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import os
+import threading
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +23,11 @@ def create_app(pipeline: Any | None = None) -> Flask:
     # Permit multipart headers and boundaries in addition to the image bytes.
     app.config["MAX_CONTENT_LENGTH"] = upload_limit + 64 * 1024
     app.extensions["document_pipeline"] = pipeline
+    app.extensions["analysis_executor"] = ThreadPoolExecutor(
+        max_workers=1, thread_name_prefix="document-analysis"
+    )
+    app.extensions["analysis_jobs"] = {}
+    app.extensions["analysis_jobs_lock"] = threading.Lock()
 
     def get_pipeline() -> DocumentPipeline:
         current = app.extensions.get("document_pipeline")
@@ -26,6 +35,16 @@ def create_app(pipeline: Any | None = None) -> Flask:
             current = DocumentPipeline(os.getenv("PIPELINE_CONFIG", "config.yaml"))
             app.extensions["document_pipeline"] = current
         return current
+
+    def run_analysis(pipeline_instance: Any, image_bytes: bytes, filename: str) -> dict[str, Any]:
+        result = pipeline_instance.run(image_bytes)
+        result["file"] = filename
+        if result.get("status") == "error" and result.get("error"):
+            # Keep internal model/runtime details in server logs only.
+            app.logger.error("Pipeline rejected request: %s", result["error"])
+            result.pop("error", None)
+            result["reason"] = result.get("reason") or "processing_error"
+        return result
 
     @app.get("/")
     def index():
@@ -54,19 +73,42 @@ def create_app(pipeline: Any | None = None) -> Flask:
 
         try:
             pipeline_instance = get_pipeline()
-            result = pipeline_instance.run(image_bytes)
-            result["file"] = filename
-            if result.get("status") == "error" and result.get("error"):
-                # Keep internal model/runtime details in server logs only.
-                app.logger.error("Pipeline rejected request: %s", result["error"])
-                result.pop("error", None)
-                result["reason"] = result.get("reason") or "processing_error"
-            return jsonify(result)
+            job_id = uuid.uuid4().hex
+            future = app.extensions["analysis_executor"].submit(
+                run_analysis, pipeline_instance, image_bytes, filename
+            )
+            jobs = app.extensions["analysis_jobs"]
+            lock = app.extensions["analysis_jobs_lock"]
+            now = time.monotonic()
+            with lock:
+                # Keep recent completed jobs so a brief polling network error can be retried.
+                for old_id, (created_at, old_future) in list(jobs.items()):
+                    if now - created_at > 600 and old_future.done():
+                        jobs.pop(old_id, None)
+                jobs[job_id] = (now, future)
+            return jsonify({"job_id": job_id, "status": "processing"}), 202
         except PipelineError:
             app.logger.exception("Pipeline setup failed")
             return jsonify({"error": "The analysis engine could not start."}), 503
         except Exception:
-            app.logger.exception("Image analysis failed")
+            app.logger.exception("Could not queue image analysis")
+            return jsonify({"error": "Analysis could not be started. Please try again."}), 500
+
+    @app.get("/api/analyze/<job_id>")
+    def analysis_status(job_id: str):
+        jobs = app.extensions["analysis_jobs"]
+        with app.extensions["analysis_jobs_lock"]:
+            job = jobs.get(job_id)
+        if job is None:
+            return jsonify({"error": "This analysis is no longer available. Please upload the image again."}), 404
+
+        _created_at, future = job
+        if not future.done():
+            return jsonify({"job_id": job_id, "status": "processing"}), 200
+        try:
+            return jsonify(future.result()), 200
+        except Exception:
+            app.logger.exception("Image analysis failed for job %s", job_id)
             return jsonify({"error": "Analysis failed. Please try another image."}), 500
 
     @app.errorhandler(413)
