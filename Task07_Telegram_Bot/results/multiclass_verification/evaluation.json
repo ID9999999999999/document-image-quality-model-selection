@@ -1,0 +1,32 @@
+{
+  "n": 30,
+  "per_class": {
+    "INN": {
+      "n": 10,
+      "accepted": 10,
+      "correct": 10,
+      "end_to_end_accuracy": 1.0,
+      "conditional_type_accuracy": 1.0
+    },
+    "PASSPORT": {
+      "n": 10,
+      "accepted": 10,
+      "correct": 10,
+      "end_to_end_accuracy": 1.0,
+      "conditional_type_accuracy": 1.0
+    },
+    "SNILS": {
+      "n": 10,
+      "accepted": 10,
+      "correct": 10,
+      "end_to_end_accuracy": 1.0,
+      "conditional_type_accuracy": 1.0
+    }
+  },
+  "end_to_end_accuracy": 1.0,
+  "mean_latency_ms": 145.44026666666667,
+  "mean_http_ms": 1431.5885000008468,
+  "quality_split": "test",
+  "distinct_source_ids": 30,
+  "limitations": "Synthetic quality test split; original document-type training membership not verified. All inputs labeled good; not a replacement for mixed-quality latency benchmark."
+}

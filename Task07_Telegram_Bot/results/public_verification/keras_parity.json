@@ -1,0 +1,99 @@
+{
+  "source": "User-reported local TensorFlow 2.21.0 CPU output and archived public OpenVINO results",
+  "n": 10,
+  "label_matches": 10,
+  "rounded_top_confidence_matches": 10,
+  "scope": "Top class and top confidence rounded to 0.01 percentage point only; full vectors not compared. No held-out membership verification.",
+  "pairs": [
+    {
+      "file": "good_inn_001_v1.jpg",
+      "keras_label": "INN",
+      "keras_confidence_percent": 98.61,
+      "openvino_label": "INN",
+      "openvino_confidence_percent": 98.61,
+      "label_match": true,
+      "rounded_confidence_match": true
+    },
+    {
+      "file": "good_inn_002_v2.jpg",
+      "keras_label": "INN",
+      "keras_confidence_percent": 98.61,
+      "openvino_label": "INN",
+      "openvino_confidence_percent": 98.61,
+      "label_match": true,
+      "rounded_confidence_match": true
+    },
+    {
+      "file": "good_inn_003_v3.jpg",
+      "keras_label": "PASSPORT",
+      "keras_confidence_percent": 61.69,
+      "openvino_label": "PASSPORT",
+      "openvino_confidence_percent": 61.69,
+      "label_match": true,
+      "rounded_confidence_match": true
+    },
+    {
+      "file": "good_inn_004_v1.jpg",
+      "keras_label": "INN",
+      "keras_confidence_percent": 98.53,
+      "openvino_label": "INN",
+      "openvino_confidence_percent": 98.53,
+      "label_match": true,
+      "rounded_confidence_match": true
+    },
+    {
+      "file": "good_inn_005_v2.jpg",
+      "keras_label": "INN",
+      "keras_confidence_percent": 87.88,
+      "openvino_label": "INN",
+      "openvino_confidence_percent": 87.88,
+      "label_match": true,
+      "rounded_confidence_match": true
+    },
+    {
+      "file": "good_inn_006_v3.jpg",
+      "keras_label": "PASSPORT",
+      "keras_confidence_percent": 85.21,
+      "openvino_label": "PASSPORT",
+      "openvino_confidence_percent": 85.21,
+      "label_match": true,
+      "rounded_confidence_match": true
+    },
+    {
+      "file": "good_inn_007_v1.jpg",
+      "keras_label": "INN",
+      "keras_confidence_percent": 95.68,
+      "openvino_label": "INN",
+      "openvino_confidence_percent": 95.68,
+      "label_match": true,
+      "rounded_confidence_match": true
+    },
+    {
+      "file": "good_inn_008_v2.jpg",
+      "keras_label": "PASSPORT",
+      "keras_confidence_percent": 61.24,
+      "openvino_label": "PASSPORT",
+      "openvino_confidence_percent": 61.24,
+      "label_match": true,
+      "rounded_confidence_match": true
+    },
+    {
+      "file": "good_inn_009_v3.jpg",
+      "keras_label": "INN",
+      "keras_confidence_percent": 98.51,
+      "openvino_label": "INN",
+      "openvino_confidence_percent": 98.51,
+      "label_match": true,
+      "rounded_confidence_match": true
+    },
+    {
+      "file": "good_inn_010_v1.jpg",
+      "keras_label": "INN",
+      "keras_confidence_percent": 98.48,
+      "openvino_label": "INN",
+      "openvino_confidence_percent": 98.48,
+      "label_match": true,
+      "rounded_confidence_match": true
+    }
+  ]
+}

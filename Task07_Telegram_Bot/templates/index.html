@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="DocuCheck — анализ изображения документа.">
+  <title>DocuCheck</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <button class="language-button" type="button" id="language-toggle" aria-label="Switch language to English">EN</button>
+  </header>
+
+  <main class="prototype">
+    <h1 data-i18n="heroTitle">Документ</h1>
+
+    <form id="upload-form">
+      <label class="dropzone" id="dropzone" for="file-input" tabindex="0">
+        <input id="file-input" name="file" type="file" accept="image/jpeg,image/png,image/webp,image/bmp,image/tiff,.jpg,.jpeg,.png,.webp,.bmp,.tif,.tiff" hidden>
+        <span data-i18n="dropTitle">Перетащите файл</span>
+        <span class="choose"><span data-i18n="or">или</span> <u data-i18n="browse">выберите</u></span>
+        <span class="limit" data-i18n="fileLimit">10 МБ · JPG PNG WEBP TIFF</span>
+      </label>
+
+      <div class="selected-file" id="selected-file" hidden>
+        <img id="preview-image" alt="Document preview">
+        <div class="selected-meta"><strong id="file-name"></strong><span id="file-size"></span></div>
+        <button class="remove-file" type="button" id="remove-file" aria-label="Remove image">×</button>
+      </div>
+
+      <button class="analyze-button" id="analyze-button" type="submit" disabled>
+        <span class="button-spinner" aria-hidden="true"></span>
+        <span id="button-label" data-i18n="analyze">ПРОВЕРИТЬ</span>
+      </button>
+    </form>
+
+    <section class="result" id="result-panel" aria-live="polite">
+      <div class="result-head"><span data-i18n="outputLabel">РЕЗУЛЬТАТ</span><span id="result-state" data-i18n="waiting">—</span></div>
+      <div class="empty-state" id="empty-state"><span data-i18n="emptyTitle">Пока пусто</span></div>
+      <div class="loading-state" id="loading-state" hidden><span data-i18n="loadingTitle">Анализ…</span></div>
+      <div class="error-state" id="error-state" hidden><span id="error-title" data-i18n="errorTitle"></span><span id="error-message" data-i18n="errorText"></span></div>
+      <div class="result-content" id="result-content" hidden>
+        <div class="result-banner" id="result-banner"><span id="result-kicker"></span><strong id="result-title-text"></strong><span id="result-symbol"></span></div>
+        <div class="result-row"><span data-i18n="qualityValueLabel">Качество</span><strong id="quality-value">—</strong></div>
+        <div class="result-row"><span data-i18n="qualityConfidence">Уверенность</span><strong id="quality-confidence">—</strong></div>
+        <div class="result-row document-row"><span data-i18n="typeValueLabel">Тип</span><strong id="document-type">—</strong></div>
+        <div class="result-row document-row"><span data-i18n="typeConfidence">Уверенность типа</span><strong id="type-confidence">—</strong></div>
+        <div class="result-row"><span data-i18n="processingTime">Время</span><strong id="latency">—</strong></div>
+        <p class="disclaimer" data-i18n="disclaimer">Оценка модели, не проверка подлинности.</p>
+      </div>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+Pillow>=10,<13
+Flask>=3,<4
+gunicorn>=22,<24
+PyYAML>=6,<7
+numpy>=1.26,<2.3
+openvino==2025.4.0

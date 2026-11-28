@@ -1,0 +1,348 @@
+[
+  {
+    "document_type": "INN",
+    "document_type_confidence": 0.9836698770523071,
+    "file": "good_inn_034_v1.jpg",
+    "latency_ms": 88.066,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "good",
+    "quality_confidence": 0.9293386340141296,
+    "reason": null,
+    "status": "accepted",
+    "timestamp": "2026-11-28T19:13:48.409738+00:00"
+  },
+  {
+    "document_type": "INN",
+    "document_type_confidence": 0.9864730834960938,
+    "file": "good_inn_043_v1.jpg",
+    "latency_ms": 399.147,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "good",
+    "quality_confidence": 0.9997701048851013,
+    "reason": null,
+    "status": "accepted",
+    "timestamp": "2026-11-28T19:13:49.295213+00:00"
+  },
+  {
+    "document_type": "INN",
+    "document_type_confidence": 0.9839656352996826,
+    "file": "good_inn_046_v1.jpg",
+    "latency_ms": 59.29,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "good",
+    "quality_confidence": 0.9321719408035278,
+    "reason": null,
+    "status": "accepted",
+    "timestamp": "2026-11-28T19:13:50.437823+00:00"
+  },
+  {
+    "document_type": "INN",
+    "document_type_confidence": 0.9867199063301086,
+    "file": "good_inn_064_v1.jpg",
+    "latency_ms": 126.825,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "good",
+    "quality_confidence": 0.9352492690086365,
+    "reason": null,
+    "status": "accepted",
+    "timestamp": "2026-11-28T19:13:51.361104+00:00"
+  },
+  {
+    "document_type": "PASSPORT",
+    "document_type_confidence": 0.992004930973053,
+    "file": "good_passport_007_v1.jpg",
+    "latency_ms": 66.02,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "good",
+    "quality_confidence": 0.9990918636322021,
+    "reason": null,
+    "status": "accepted",
+    "timestamp": "2026-11-28T19:13:52.733578+00:00"
+  },
+  {
+    "document_type": "PASSPORT",
+    "document_type_confidence": 0.9293900728225708,
+    "file": "good_passport_022_v1.jpg",
+    "latency_ms": 92.807,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "good",
+    "quality_confidence": 0.9999977350234985,
+    "reason": null,
+    "status": "accepted",
+    "timestamp": "2026-11-28T19:13:53.906157+00:00"
+  },
+  {
+    "document_type": "PASSPORT",
+    "document_type_confidence": 0.9723685383796692,
+    "file": "good_passport_058_v1.jpg",
+    "latency_ms": 155.041,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "good",
+    "quality_confidence": 0.999997615814209,
+    "reason": null,
+    "status": "accepted",
+    "timestamp": "2026-11-28T19:13:55.531986+00:00"
+  },
+  {
+    "document_type": "SNILS",
+    "document_type_confidence": 0.9173004627227783,
+    "file": "good_snils_007_v1.jpg",
+    "latency_ms": 169.31,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "good",
+    "quality_confidence": 0.9999947547912598,
+    "reason": null,
+    "status": "accepted",
+    "timestamp": "2026-11-28T19:13:56.917147+00:00"
+  },
+  {
+    "document_type": "SNILS",
+    "document_type_confidence": 0.9847756028175354,
+    "file": "good_snils_010_v1.jpg",
+    "latency_ms": 27.808,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "good",
+    "quality_confidence": 0.9999759197235107,
+    "reason": null,
+    "status": "accepted",
+    "timestamp": "2026-11-28T19:13:58.175757+00:00"
+  },
+  {
+    "document_type": "SNILS",
+    "document_type_confidence": 0.9447988271713257,
+    "file": "good_snils_022_v1.jpg",
+    "latency_ms": 167.672,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "good",
+    "quality_confidence": 0.9999841451644897,
+    "reason": null,
+    "status": "accepted",
+    "timestamp": "2026-11-28T19:13:59.222673+00:00"
+  },
+  {
+    "document_type": null,
+    "document_type_confidence": null,
+    "file": "bad_inn_blur_166_v1.jpg",
+    "latency_ms": 12.833,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "bad",
+    "quality_confidence": 0.9996586948691402,
+    "reason": "poor_quality",
+    "status": "rejected",
+    "timestamp": "2026-11-28T19:14:00.263212+00:00"
+  },
+  {
+    "document_type": null,
+    "document_type_confidence": null,
+    "file": "bad_passport_glare_162_v3.jpg",
+    "latency_ms": 45.067,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "bad",
+    "quality_confidence": 0.9998300611769082,
+    "reason": "poor_quality",
+    "status": "rejected",
+    "timestamp": "2026-11-28T19:14:01.843018+00:00"
+  },
+  {
+    "document_type": null,
+    "document_type_confidence": null,
+    "file": "bad_snils_exposure_155_v2.jpg",
+    "latency_ms": 13.805,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "bad",
+    "quality_confidence": 0.9999991974210616,
+    "reason": "poor_quality",
+    "status": "rejected",
+    "timestamp": "2026-11-28T19:14:02.857423+00:00"
+  },
+  {
+    "document_type": null,
+    "document_type_confidence": null,
+    "file": "bad_inn_occlusion_144_v3.jpg",
+    "latency_ms": 12.834,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "bad",
+    "quality_confidence": 0.9962097487878054,
+    "reason": "poor_quality",
+    "status": "rejected",
+    "timestamp": "2026-11-28T19:14:03.705095+00:00"
+  },
+  {
+    "document_type": null,
+    "document_type_confidence": null,
+    "file": "bad_passport_skew_198_v3.jpg",
+    "latency_ms": 65.38,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "bad",
+    "quality_confidence": 0.9995898396300618,
+    "reason": "poor_quality",
+    "status": "rejected",
+    "timestamp": "2026-11-28T19:14:04.623460+00:00"
+  },
+  {
+    "document_type": null,
+    "document_type_confidence": null,
+    "file": "bad_snils_blur_166_v1.jpg",
+    "latency_ms": 12.849,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "bad",
+    "quality_confidence": 0.9889012956991792,
+    "reason": "poor_quality",
+    "status": "rejected",
+    "timestamp": "2026-11-28T19:14:05.429910+00:00"
+  },
+  {
+    "document_type": null,
+    "document_type_confidence": null,
+    "file": "bad_inn_glare_197_v2.jpg",
+    "latency_ms": 22.221,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "bad",
+    "quality_confidence": 0.968509566038847,
+    "reason": "poor_quality",
+    "status": "rejected",
+    "timestamp": "2026-11-28T19:14:06.164232+00:00"
+  },
+  {
+    "document_type": null,
+    "document_type_confidence": null,
+    "file": "bad_passport_exposure_175_v1.jpg",
+    "latency_ms": 13.78,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "bad",
+    "quality_confidence": 0.9251124486327171,
+    "reason": "poor_quality",
+    "status": "rejected",
+    "timestamp": "2026-11-28T19:14:07.720716+00:00"
+  },
+  {
+    "document_type": null,
+    "document_type_confidence": null,
+    "file": "bad_snils_occlusion_159_v3.jpg",
+    "latency_ms": 15.273,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "bad",
+    "quality_confidence": 0.999685101211071,
+    "reason": "poor_quality",
+    "status": "rejected",
+    "timestamp": "2026-11-28T19:14:09.346423+00:00"
+  },
+  {
+    "document_type": null,
+    "document_type_confidence": null,
+    "file": "bad_inn_skew_233_v2.jpg",
+    "latency_ms": 50.093,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "bad",
+    "quality_confidence": 0.9979134718887508,
+    "reason": "poor_quality",
+    "status": "rejected",
+    "timestamp": "2026-11-28T19:14:10.142114+00:00"
+  },
+  {
+    "document_type": null,
+    "document_type_confidence": null,
+    "file": "corrupt.png",
+    "latency_ms": 116.736,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": null,
+    "quality_confidence": null,
+    "reason": "unsupported_file",
+    "status": "error",
+    "timestamp": "2026-11-28T19:14:10.979386+00:00"
+  },
+  {
+    "document_type": null,
+    "document_type_confidence": null,
+    "file": "renamed.jpg",
+    "latency_ms": 0.981,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": null,
+    "quality_confidence": null,
+    "reason": "unsupported_file",
+    "status": "error",
+    "timestamp": "2026-11-28T19:14:12.116194+00:00"
+  },
+  {
+    "document_type": null,
+    "document_type_confidence": null,
+    "error": "Use a JPG, PNG, WEBP, BMP, or TIFF image.",
+    "file": "notes.txt",
+    "latency_ms": 0,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": null,
+    "quality_confidence": null,
+    "reason": "unsupported_file",
+    "status": "error",
+    "timestamp": "2026-11-28T19:14:12.748511+00:00"
+  }
+]

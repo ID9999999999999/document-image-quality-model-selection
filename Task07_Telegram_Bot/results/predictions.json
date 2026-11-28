@@ -1,0 +1,407 @@
+[
+  {
+    "true": "INN",
+    "predicted": "INN",
+    "probabilities": {
+      "INN": 0.99232531,
+      "PASSPORT": 0.00406069,
+      "SNILS": 0.00361407
+    }
+  },
+  {
+    "true": "INN",
+    "predicted": "INN",
+    "probabilities": {
+      "INN": 0.99097085,
+      "PASSPORT": 0.00466176,
+      "SNILS": 0.00436736
+    }
+  },
+  {
+    "true": "INN",
+    "predicted": "INN",
+    "probabilities": {
+      "INN": 0.99233001,
+      "PASSPORT": 0.00385074,
+      "SNILS": 0.00381933
+    }
+  },
+  {
+    "true": "INN",
+    "predicted": "INN",
+    "probabilities": {
+      "INN": 0.99196494,
+      "PASSPORT": 0.00414163,
+      "SNILS": 0.00389347
+    }
+  },
+  {
+    "true": "INN",
+    "predicted": "INN",
+    "probabilities": {
+      "INN": 0.99216861,
+      "PASSPORT": 0.00406718,
+      "SNILS": 0.00376422
+    }
+  },
+  {
+    "true": "INN",
+    "predicted": "INN",
+    "probabilities": {
+      "INN": 0.99107146,
+      "PASSPORT": 0.00476502,
+      "SNILS": 0.00416359
+    }
+  },
+  {
+    "true": "INN",
+    "predicted": "INN",
+    "probabilities": {
+      "INN": 0.99226356,
+      "PASSPORT": 0.00407695,
+      "SNILS": 0.00365947
+    }
+  },
+  {
+    "true": "INN",
+    "predicted": "INN",
+    "probabilities": {
+      "INN": 0.99207789,
+      "PASSPORT": 0.00394593,
+      "SNILS": 0.00397619
+    }
+  },
+  {
+    "true": "INN",
+    "predicted": "INN",
+    "probabilities": {
+      "INN": 0.99212962,
+      "PASSPORT": 0.00405295,
+      "SNILS": 0.00381749
+    }
+  },
+  {
+    "true": "INN",
+    "predicted": "INN",
+    "probabilities": {
+      "INN": 0.99167836,
+      "PASSPORT": 0.00424544,
+      "SNILS": 0.00407621
+    }
+  },
+  {
+    "true": "INN",
+    "predicted": "INN",
+    "probabilities": {
+      "INN": 0.99182266,
+      "PASSPORT": 0.00437983,
+      "SNILS": 0.00379751
+    }
+  },
+  {
+    "true": "INN",
+    "predicted": "INN",
+    "probabilities": {
+      "INN": 0.99164271,
+      "PASSPORT": 0.00431867,
+      "SNILS": 0.00403863
+    }
+  },
+  {
+    "true": "INN",
+    "predicted": "INN",
+    "probabilities": {
+      "INN": 0.99182254,
+      "PASSPORT": 0.00427239,
+      "SNILS": 0.00390501
+    }
+  },
+  {
+    "true": "INN",
+    "predicted": "INN",
+    "probabilities": {
+      "INN": 0.99235326,
+      "PASSPORT": 0.0039497,
+      "SNILS": 0.00369703
+    }
+  },
+  {
+    "true": "INN",
+    "predicted": "INN",
+    "probabilities": {
+      "INN": 0.99218965,
+      "PASSPORT": 0.00407721,
+      "SNILS": 0.00373327
+    }
+  },
+  {
+    "true": "PASSPORT",
+    "predicted": "PASSPORT",
+    "probabilities": {
+      "INN": 0.00033727,
+      "PASSPORT": 0.99854052,
+      "SNILS": 0.00112219
+    }
+  },
+  {
+    "true": "PASSPORT",
+    "predicted": "PASSPORT",
+    "probabilities": {
+      "INN": 0.00043448,
+      "PASSPORT": 0.99834359,
+      "SNILS": 0.00122188
+    }
+  },
+  {
+    "true": "PASSPORT",
+    "predicted": "PASSPORT",
+    "probabilities": {
+      "INN": 0.00035071,
+      "PASSPORT": 0.99917763,
+      "SNILS": 0.00047161
+    }
+  },
+  {
+    "true": "PASSPORT",
+    "predicted": "PASSPORT",
+    "probabilities": {
+      "INN": 0.0007884,
+      "PASSPORT": 0.99677116,
+      "SNILS": 0.00244036
+    }
+  },
+  {
+    "true": "PASSPORT",
+    "predicted": "PASSPORT",
+    "probabilities": {
+      "INN": 0.00058978,
+      "PASSPORT": 0.99829406,
+      "SNILS": 0.00111618
+    }
+  },
+  {
+    "true": "PASSPORT",
+    "predicted": "PASSPORT",
+    "probabilities": {
+      "INN": 0.00089425,
+      "PASSPORT": 0.99784625,
+      "SNILS": 0.00125953
+    }
+  },
+  {
+    "true": "PASSPORT",
+    "predicted": "PASSPORT",
+    "probabilities": {
+      "INN": 0.00072743,
+      "PASSPORT": 0.99748385,
+      "SNILS": 0.00178869
+    }
+  },
+  {
+    "true": "PASSPORT",
+    "predicted": "PASSPORT",
+    "probabilities": {
+      "INN": 0.00090503,
+      "PASSPORT": 0.99761379,
+      "SNILS": 0.00148115
+    }
+  },
+  {
+    "true": "PASSPORT",
+    "predicted": "PASSPORT",
+    "probabilities": {
+      "INN": 0.0006602,
+      "PASSPORT": 0.99757022,
+      "SNILS": 0.00176953
+    }
+  },
+  {
+    "true": "PASSPORT",
+    "predicted": "PASSPORT",
+    "probabilities": {
+      "INN": 0.00081506,
+      "PASSPORT": 0.99726748,
+      "SNILS": 0.00191746
+    }
+  },
+  {
+    "true": "PASSPORT",
+    "predicted": "PASSPORT",
+    "probabilities": {
+      "INN": 0.00083137,
+      "PASSPORT": 0.99798393,
+      "SNILS": 0.00118467
+    }
+  },
+  {
+    "true": "PASSPORT",
+    "predicted": "PASSPORT",
+    "probabilities": {
+      "INN": 0.00090629,
+      "PASSPORT": 0.99725586,
+      "SNILS": 0.00183786
+    }
+  },
+  {
+    "true": "PASSPORT",
+    "predicted": "PASSPORT",
+    "probabilities": {
+      "INN": 0.00091339,
+      "PASSPORT": 0.99827707,
+      "SNILS": 0.00080957
+    }
+  },
+  {
+    "true": "PASSPORT",
+    "predicted": "PASSPORT",
+    "probabilities": {
+      "INN": 0.00021589,
+      "PASSPORT": 0.99952602,
+      "SNILS": 0.00025811
+    }
+  },
+  {
+    "true": "PASSPORT",
+    "predicted": "PASSPORT",
+    "probabilities": {
+      "INN": 0.00068654,
+      "PASSPORT": 0.99827337,
+      "SNILS": 0.00104013
+    }
+  },
+  {
+    "true": "SNILS",
+    "predicted": "SNILS",
+    "probabilities": {
+      "INN": 0.00363535,
+      "PASSPORT": 0.00361733,
+      "SNILS": 0.99274737
+    }
+  },
+  {
+    "true": "SNILS",
+    "predicted": "SNILS",
+    "probabilities": {
+      "INN": 0.00254156,
+      "PASSPORT": 0.00464124,
+      "SNILS": 0.99281728
+    }
+  },
+  {
+    "true": "SNILS",
+    "predicted": "SNILS",
+    "probabilities": {
+      "INN": 0.00364565,
+      "PASSPORT": 0.00460802,
+      "SNILS": 0.99174631
+    }
+  },
+  {
+    "true": "SNILS",
+    "predicted": "SNILS",
+    "probabilities": {
+      "INN": 0.00275136,
+      "PASSPORT": 0.00398302,
+      "SNILS": 0.99326551
+    }
+  },
+  {
+    "true": "SNILS",
+    "predicted": "SNILS",
+    "probabilities": {
+      "INN": 0.00311999,
+      "PASSPORT": 0.00418912,
+      "SNILS": 0.99269086
+    }
+  },
+  {
+    "true": "SNILS",
+    "predicted": "SNILS",
+    "probabilities": {
+      "INN": 0.00328263,
+      "PASSPORT": 0.00430456,
+      "SNILS": 0.99241287
+    }
+  },
+  {
+    "true": "SNILS",
+    "predicted": "SNILS",
+    "probabilities": {
+      "INN": 0.00352691,
+      "PASSPORT": 0.0040006,
+      "SNILS": 0.99247253
+    }
+  },
+  {
+    "true": "SNILS",
+    "predicted": "SNILS",
+    "probabilities": {
+      "INN": 0.00278703,
+      "PASSPORT": 0.00367162,
+      "SNILS": 0.99354136
+    }
+  },
+  {
+    "true": "SNILS",
+    "predicted": "SNILS",
+    "probabilities": {
+      "INN": 0.00412955,
+      "PASSPORT": 0.0037078,
+      "SNILS": 0.99216264
+    }
+  },
+  {
+    "true": "SNILS",
+    "predicted": "SNILS",
+    "probabilities": {
+      "INN": 0.00333536,
+      "PASSPORT": 0.00428066,
+      "SNILS": 0.99238402
+    }
+  },
+  {
+    "true": "SNILS",
+    "predicted": "SNILS",
+    "probabilities": {
+      "INN": 0.00322456,
+      "PASSPORT": 0.00382314,
+      "SNILS": 0.99295229
+    }
+  },
+  {
+    "true": "SNILS",
+    "predicted": "SNILS",
+    "probabilities": {
+      "INN": 0.00285934,
+      "PASSPORT": 0.00345914,
+      "SNILS": 0.99368155
+    }
+  },
+  {
+    "true": "SNILS",
+    "predicted": "SNILS",
+    "probabilities": {
+      "INN": 0.00302858,
+      "PASSPORT": 0.00463729,
+      "SNILS": 0.99233413
+    }
+  },
+  {
+    "true": "SNILS",
+    "predicted": "SNILS",
+    "probabilities": {
+      "INN": 0.00336909,
+      "PASSPORT": 0.00517335,
+      "SNILS": 0.99145764
+    }
+  },
+  {
+    "true": "SNILS",
+    "predicted": "SNILS",
+    "probabilities": {
+      "INN": 0.00287587,
+      "PASSPORT": 0.00416732,
+      "SNILS": 0.99295676
+    }
+  }
+]

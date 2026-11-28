@@ -8,3 +8,12 @@ __pycache__/
 yolo_data/
 data/
 runs/
+
+# Local secrets and private credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+service-account*.json

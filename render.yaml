@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: docucheck
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: task07-telegram-inference
+    rootDir: Task07_Telegram_Bot
+    dockerfilePath: Dockerfile
+    autoDeploy: false
+    healthCheckPath: /health
+    envVars:
+      - key: PIPELINE_CONFIG
+        value: config.yaml

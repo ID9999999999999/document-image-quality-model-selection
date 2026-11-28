@@ -1,0 +1,26 @@
+{
+  "audited_commit": "48519b980be1b5add90dab2aae1beb8c805541f9",
+  "scope": "All 50 text files under Task07_Telegram_Bot plus root .gitignore and render.yaml",
+  "files_scanned": 52,
+  "pattern_matches": 0,
+  "patterns": [
+    "GitHub access token",
+    "Telegram bot token",
+    "Private key PEM header",
+    "AWS access key ID",
+    "Google API key",
+    "OpenAI API key",
+    "quoted credential assignment"
+  ],
+  "manual_controls": [
+    "Telegram credentials read from environment",
+    "Web upload size capped",
+    "Uploaded filenames sanitized"
+  ],
+  "limitations": [
+    "Pattern scan only; no proof of absence of secrets",
+    "Binary weights, other root project files, prior Git history, other branches and deployed environment values not scanned",
+    "No dependency vulnerability or penetration test performed"
+  ],
+  "recommendation": "Revoke any previously disclosed access tokens and review full Git history before sharing the repository."
+}
