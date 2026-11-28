@@ -17,7 +17,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm 
     && pip install --no-cache-dir -r requirements-runtime.txt
 COPY --from=exporter /app/optimized ./optimized
 COPY pipeline.py runtime_openvino.py webapp.py config.openvino.yaml web_entrypoint.sh ./
+# Render still sets PIPELINE_CONFIG=config.yaml; use the optimized configuration at that path too.
+COPY config.openvino.yaml ./config.yaml
 COPY static ./static
 COPY templates ./templates
-RUN python -c "from webapp import app; assert app.test_client().get('/health').status_code == 200"
+RUN PIPELINE_CONFIG=config.yaml python -c "from webapp import app; import io; from PIL import Image; c=app.test_client(); assert c.get('/health').status_code == 200; b=io.BytesIO(); Image.new('RGB',(224,224),'white').save(b,format='PNG'); b.seek(0); r=c.post('/api/analyze',data={'file':(b,'smoke.png')}); assert r.status_code==200 and r.json['status'] in ('accepted','rejected'),r.json; print('RUNTIME_SMOKE_OK',r.json['latency_ms'])"
 CMD ["sh", "web_entrypoint.sh"]
