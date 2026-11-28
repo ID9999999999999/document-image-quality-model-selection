@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import io
+import time
 
 from webapp import create_app
 
@@ -32,7 +33,7 @@ def test_health_does_not_load_models():
     assert response.json == {"status": "ok"}
 
 
-def test_upload_returns_pipeline_result_and_safe_filename():
+def test_upload_queues_analysis_and_returns_result_by_job_id():
     pipeline = FakePipeline()
     client = create_app(pipeline=pipeline).test_client()
     response = client.post(
@@ -40,9 +41,19 @@ def test_upload_returns_pipeline_result_and_safe_filename():
         data={"file": (io.BytesIO(b"image bytes"), "my document.png")},
         content_type="multipart/form-data",
     )
-    assert response.status_code == 200
-    assert response.json["status"] == "accepted"
-    assert response.json["file"] == "my_document.png"
+    assert response.status_code == 202
+    assert response.json["status"] == "processing"
+    job_id = response.json["job_id"]
+    deadline = time.monotonic() + 2
+    while True:
+        result_response = client.get(f"/api/analyze/{job_id}")
+        if result_response.json.get("status") != "processing":
+            break
+        assert time.monotonic() < deadline
+        time.sleep(0.01)
+    assert result_response.status_code == 200
+    assert result_response.json["status"] == "accepted"
+    assert result_response.json["file"] == "my_document.png"
     assert pipeline.seen == b"image bytes"
 
 
