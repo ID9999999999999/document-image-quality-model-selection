@@ -11,3 +11,7 @@
 **What I would change.** Establish host memory and CPU limits before choosing runtimes; preserve and compare preprocessing from the beginning; run held-out parity and the 20-sample benchmark on the target host before claiming final performance; use a larger source-independent real-world evaluation set. Keep the two-model assignment architecture, and avoid unnecessary retraining or quantization while the speed meets the budget.
 
 **Limitations.** The document test set is small and synthetic; actual authenticity is not assessed. The exploratory Bonus 5B threshold is not deployed. Remaining evidence is listed in DELIVERY_STATUS.md.
+
+## Live multiclass test-split verification
+
+User-run live rotation-release test on 28 November 2026 UTC: 30/30 accepted and correctly classified, 10 each INN/PASSPORT/SNILS; macro-F1 1.0; mean pipeline latency 145.44026666666667 ms, maximum 400.498 ms, mean HTTP 1431.5885 ms. All 30 distinct source IDs, split labels and augmentations were cross-checked against input_metadata/metadata.jsonl. The sample includes 10 right-angle/180-degree rotations, nine small rotations and 11 unrotated examples. Raw per-image results and summary are archived in results/multiclass_verification/. This is a fixed synthetic subset of the quality model's test split, all good-quality inputs. Independence from document-type training is not established; no real-world accuracy claim. Mixed-quality 20-image benchmark remains separate (135.77935 ms mean). No additional model changes are warranted on this sample.
