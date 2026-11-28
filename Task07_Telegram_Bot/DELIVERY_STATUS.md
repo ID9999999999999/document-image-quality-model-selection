@@ -12,7 +12,7 @@ Verified live release: 6bce8ac0eaae33c188954df6ceccab24dae416ff.
 | R2: at least eight pytest tests | 16 passed (latest Render build) |
 | R2: 20-sample CPU budget | PASS: 50.71515 ms mean, 20 live images (10 accepted, 10 rejected) |
 | R2: batch predictions | 23 public results saved in results/public_verification/predictions.json (10 accepted, 10 rejected, 3 error) |
-| Document type correctness | 7/10 INN correct by filename; 3 PASSPORT errors; compare original checkpoint on same samples |
+| Document type correctness | 7/10 INN correct by filename; 3 PASSPORT errors; original Keras reproduced all three errors; top-output parity 10/10; multi-class evaluation pending |
 | R3: public interface | Website live; Telegram not required |
 | R4: deployment | Live; class demonstration not yet evidenced |
 | R4: secrets | Nine deployment-facing text files checked for common credential patterns; no matches. Full repo/history scan pending |
