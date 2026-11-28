@@ -81,3 +81,7 @@ The deployed P(good) threshold is 0.50. Bonus 5B's candidate 0.10 is a threshold
 ## Batch smoke verification (release 87aec02)
 
 Render build host: 20 generated fixtures, all rejected; mean 8.80605 ms, median 8.573 ms, max 10.658 ms. Two invalid files correctly returned error. See results/openvino_verification/. This measures the rejection path, not two-model accepted latency or accuracy. The separate forced two-stage diagnostic is explicitly not an end-to-end accepted prediction test.
+
+## Public verification — 28 November 2026 UTC
+
+On live release 6bce8ac, a user ran 20 INN images (10 labeled good, 10 labeled blurred/bad) and three invalid inputs. Mean pipeline latency 50.71515 ms, median 45.8535 ms, maximum 124.485 ms; mean HTTP time 939.0189 ms. Accepted path mean 80.1681 ms; rejected path mean 21.2622 ms. All 20 quality decisions and three invalid-file responses matched expected filename categories. Seven of ten accepted INN images were classified INN; three were predicted PASSPORT (003_v3, 006_v3, 008_v2). Thus apparent document-type accuracy is 70% on this small single-class batch, not 100%. Source independence and actual labels have not been independently verified. Original Keras vs OpenVINO comparison on these same images is pending. The 500 ms latency criterion passes; do not generalize accuracy to other classes. Raw outputs and metrics: `results/public_verification/`. Latest build: 16 pytest passed; forced two-stage diagnostic mean 17.7746 ms on build host (not live end-to-end timing).

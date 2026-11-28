@@ -1,0 +1,30 @@
+{
+  "release": "6bce8ac0eaae33c188954df6ceccab24dae416ff",
+  "source": "user-executed public verification, 2026-11-28 UTC",
+  "ground_truth": "inferred from filenames; independent holdout membership not verified",
+  "quality": {
+    "correct": 20,
+    "total": 20
+  },
+  "doctype": {
+    "correct": 7,
+    "total": 10,
+    "expected_class": "INN",
+    "predicted": {
+      "INN": 7,
+      "PASSPORT": 3
+    },
+    "misclassified": [
+      "good_inn_003_v3.jpg",
+      "good_inn_006_v3.jpg",
+      "good_inn_008_v2.jpg"
+    ]
+  },
+  "invalid_files": {
+    "correct": 3,
+    "total": 3
+  },
+  "mean_accepted_ms": 80.1681,
+  "mean_rejected_ms": 21.2622,
+  "limitations": "Only INN and blur examples; no independent evidence for other document types. Compare original Keras and OpenVINO on the same fixtures before attributing errors to conversion."
+}
