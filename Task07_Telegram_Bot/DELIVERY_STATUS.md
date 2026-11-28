@@ -25,3 +25,7 @@ Latency criterion verified. Do not claim perfect document classification or offi
 Orientation retry implemented as an experimental configurable inference policy. Three observed manual rotation corrections are recorded; policy tests replay their reported scores. New deployment and independent multi-class validation pending. Prior public benchmark remains evidence for single-view release only.
 
 Rotation release 2545ddea verified live; 22 tests passed. Public regression: quality 20/20, INN type 10/10, invalid 3/3, mean 135.77935 ms (<500 ms). Prior benchmark preserved separately. Independent multi-class validation, full secrets audit, threshold policy decision, video and final tag remain open.
+
+## Split provenance audit
+
+The original public INN good-image batch was cross-checked against input_metadata/metadata.jsonl: nine files belong to the quality model's train split and one to its validation split; ten images represent only four source IDs. Therefore the 70% to 100% rotation result is strictly a regression check, not a held-out quality evaluation. Document-type train membership remains unverified. verify_multiclass.py selects 30 predeclared synthetic good-quality images from the quality test split (10 per class, 30 distinct source IDs), with known rotations. Run it against the original dataset directory or ZIP to test the live endpoint. This is a separate quality-test-split evaluation and does not establish independence from the document-type head's training unless its source manifest is recovered. No new evaluation results yet.
