@@ -2,7 +2,7 @@
   const copy = {
     ru: {
       system: "СИСТЕМА ГОТОВА", eyebrow: "КОМПЬЮТЕРНОЕ ЗРЕНИЕ / ДОКУМЕНТЫ",
-      heroTitle: "Документ.<br><span>Скан.</span>",
+      heroTitle: "Документ",
       intro: "Качество → тип.",
       qualityStep: "КАЧЕСТВО", typeStep: "ТИП ДОКУМЕНТА", pipelineLabel: "ПОСЛЕДОВАТЕЛЬНЫЙ АНАЛИЗ",
       imageLabel: "ИЗОБРАЖЕНИЕ", uploadTitle: "Файл", dropTitle: "Перетащите файл",
@@ -29,7 +29,7 @@
     },
     en: {
       system: "SYSTEM READY", eyebrow: "COMPUTER VISION / DOCUMENTS",
-      heroTitle: "Document.<br><span>Scan.</span>",
+      heroTitle: "Document",
       intro: "Quality → type.",
       qualityStep: "IMAGE QUALITY", typeStep: "DOCUMENT TYPE", pipelineLabel: "SEQUENTIAL ANALYSIS",
       imageLabel: "IMAGE", uploadTitle: "File", dropTitle: "Drop a file",
