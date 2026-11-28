@@ -47,7 +47,7 @@ def doctype_input(image, size=224):
     return np.asarray(image.resize((size, size)), dtype=np.float32)[None]
 
 class OpenVINOModels:
-    def __init__(self, quality_path, doctype_path, labels, size=224):
+    def __init__(self, quality_path, doctype_path, labels, size=224, orientation_retry=False):
         self.core = ov.Core()
         self.quality = self.core.compile_model(str(quality_path), "CPU", CPU_CONFIG)
         self.doctype = self.core.compile_model(str(doctype_path), "CPU", CPU_CONFIG)
@@ -58,6 +58,7 @@ class OpenVINOModels:
         self.quality_spec = json.loads(Path(quality_path).with_suffix(".preprocess.json").read_text())
         self.labels = labels
         self.size = size
+        self.orientation_retry = bool(orientation_retry)
         # Warm both models before accepting requests.
         self.predict_quality(Image.new("RGB", (size, size)))
         self.predict_doctype(Image.new("RGB", (size, size)))
@@ -68,9 +69,35 @@ class OpenVINOModels:
             raise ValueError("Invalid quality output")
         return float(p[self.good]), float(p.max())
 
-    def predict_doctype(self, image):
+    def _doctype_once(self, image):
         p = self.doctype_request.infer({0: doctype_input(image, self.size)})[self.doctype.output(0)].reshape(-1)
         if p.size != len(self.labels) or not np.isfinite(p).all():
             raise ValueError("Invalid document output")
         index = int(p.argmax())
         return self.labels[index], float(p[index])
+
+    def predict_doctype(self, image):
+        if not self.orientation_retry:
+            return self._doctype_once(image)
+        return classify_with_orientation_retry(image, self._doctype_once)
+
+
+def classify_with_orientation_retry(image, predict):
+    """Confidence-gated rotation search, not a calibrated orientation estimator.
+
+    Preserve high-confidence original predictions. For uncertain predictions
+    evaluate all other right-angle rotations and require a substantial gain
+    before changing the output. The same model and labels are used throughout.
+    """
+    original = predict(image)
+    if original[1] >= 0.90:
+        return original
+    best = original
+    for rotation in (Image.Transpose.ROTATE_90, Image.Transpose.ROTATE_270,
+                     Image.Transpose.ROTATE_180):
+        candidate = predict(image.transpose(rotation))
+        if candidate[1] > best[1]:
+            best = candidate
+    if best[1] >= 0.90 and best[1] - original[1] >= 0.05:
+        return best
+    return original

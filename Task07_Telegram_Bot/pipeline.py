@@ -107,7 +107,8 @@ class DocumentPipeline:
                 with _profile("openvino_startup"):
                     self._optimized = OpenVINOModels(
                         self.quality_model_path, self.doctype_model_path,
-                        self.doctype_labels, int(self.config.get("image_size", 224)))
+                        self.doctype_labels, int(self.config.get("image_size", 224)),
+                        orientation_retry=self.config.get("doctype_orientation_retry", False))
                 self.quality_predictor = self._optimized.predict_quality
                 self.doctype_predictor = self._optimized.predict_doctype
             except Exception as exc:

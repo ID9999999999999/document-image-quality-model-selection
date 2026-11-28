@@ -21,3 +21,5 @@ Verified live release: 6bce8ac0eaae33c188954df6ceccab24dae416ff.
 | Deliverable: git tag final | Pending until submission evidence complete |
 
 Latency criterion verified. Do not claim perfect document classification or official submission.
+
+Orientation retry implemented as an experimental configurable inference policy. Three observed manual rotation corrections are recorded; policy tests replay their reported scores. New deployment and independent multi-class validation pending. Prior public benchmark remains evidence for single-view release only.
