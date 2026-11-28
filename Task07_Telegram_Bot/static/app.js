@@ -28,6 +28,37 @@
   const percent = (value) => Number.isFinite(Number(value))
     ? `${(Number(value) * 100).toFixed(1)} %`
     : "—";
+  const delay = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
+
+  async function readJson(response) {
+    let data;
+    try {
+      data = await response.json();
+    } catch (_error) {
+      throw new Error("Le serveur a renvoyé une réponse illisible. Réessayez.");
+    }
+    if (!response.ok) throw new Error(data.error || "Une erreur est survenue.");
+    return data;
+  }
+
+  async function waitForAnalysis(jobId) {
+    const deadline = Date.now() + 5 * 60 * 1000;
+    let temporaryFailures = 0;
+    while (Date.now() < deadline) {
+      await delay(1800);
+      try {
+        const response = await fetch(`/api/analyze/${encodeURIComponent(jobId)}`);
+        const result = await readJson(response);
+        temporaryFailures = 0;
+        if (result.status !== "processing") return result;
+      } catch (error) {
+        temporaryFailures += 1;
+        if (temporaryFailures >= 4) throw error;
+        await delay(1200);
+      }
+    }
+    throw new Error("L’analyse prend trop de temps. Réessayez dans un instant.");
+  }
 
   function resetResult() {
     setVisible(emptyState, true);
@@ -151,9 +182,9 @@
       const body = new FormData();
       body.append("file", currentFile);
       const response = await fetch("/api/analyze", { method: "POST", body });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Une erreur est survenue.");
-      showResult(result);
+      const result = await readJson(response);
+      const finalResult = result.job_id ? await waitForAnalysis(result.job_id) : result;
+      showResult(finalResult);
     } catch (error) {
       showError("Analyse impossible", error.message || "Vérifiez votre connexion et réessayez.");
     } finally {
