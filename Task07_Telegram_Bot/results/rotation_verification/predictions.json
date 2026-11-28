@@ -1,0 +1,348 @@
+[
+  {
+    "document_type": null,
+    "document_type_confidence": null,
+    "file": "bad_inn_blur_001_v1.jpg",
+    "latency_ms": 11.741,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "bad",
+    "quality_confidence": 0.9983406066894531,
+    "reason": "poor_quality",
+    "status": "rejected",
+    "timestamp": "2026-11-28T18:19:55.864538+00:00"
+  },
+  {
+    "document_type": null,
+    "document_type_confidence": null,
+    "file": "bad_inn_blur_006_v3.jpg",
+    "latency_ms": 12.208,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "bad",
+    "quality_confidence": 0.996609091758728,
+    "reason": "poor_quality",
+    "status": "rejected",
+    "timestamp": "2026-11-28T18:19:56.580965+00:00"
+  },
+  {
+    "document_type": null,
+    "document_type_confidence": null,
+    "file": "bad_inn_blur_011_v2.jpg",
+    "latency_ms": 12.248,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "bad",
+    "quality_confidence": 0.9972324967384338,
+    "reason": "poor_quality",
+    "status": "rejected",
+    "timestamp": "2026-11-28T18:19:57.263991+00:00"
+  },
+  {
+    "document_type": null,
+    "document_type_confidence": null,
+    "file": "bad_inn_blur_016_v1.jpg",
+    "latency_ms": 11.863,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "bad",
+    "quality_confidence": 0.9963686466217041,
+    "reason": "poor_quality",
+    "status": "rejected",
+    "timestamp": "2026-11-28T18:19:57.901179+00:00"
+  },
+  {
+    "document_type": null,
+    "document_type_confidence": null,
+    "file": "bad_inn_blur_021_v3.jpg",
+    "latency_ms": 12.237,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "bad",
+    "quality_confidence": 0.9989890456199646,
+    "reason": "poor_quality",
+    "status": "rejected",
+    "timestamp": "2026-11-28T18:19:58.557731+00:00"
+  },
+  {
+    "document_type": null,
+    "document_type_confidence": null,
+    "file": "bad_inn_blur_026_v2.jpg",
+    "latency_ms": 101.805,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "bad",
+    "quality_confidence": 0.9984782338142395,
+    "reason": "poor_quality",
+    "status": "rejected",
+    "timestamp": "2026-11-28T18:19:59.229313+00:00"
+  },
+  {
+    "document_type": null,
+    "document_type_confidence": null,
+    "file": "bad_inn_blur_031_v1.jpg",
+    "latency_ms": 59.955,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "bad",
+    "quality_confidence": 0.9990710020065308,
+    "reason": "poor_quality",
+    "status": "rejected",
+    "timestamp": "2026-11-28T18:19:59.972302+00:00"
+  },
+  {
+    "document_type": null,
+    "document_type_confidence": null,
+    "file": "bad_inn_blur_036_v3.jpg",
+    "latency_ms": 21.53,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "bad",
+    "quality_confidence": 0.9974712133407593,
+    "reason": "poor_quality",
+    "status": "rejected",
+    "timestamp": "2026-11-28T18:20:01.032856+00:00"
+  },
+  {
+    "document_type": null,
+    "document_type_confidence": null,
+    "file": "bad_inn_blur_041_v2.jpg",
+    "latency_ms": 75.641,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "bad",
+    "quality_confidence": 0.9831714034080505,
+    "reason": "poor_quality",
+    "status": "rejected",
+    "timestamp": "2026-11-28T18:20:01.854649+00:00"
+  },
+  {
+    "document_type": null,
+    "document_type_confidence": null,
+    "file": "bad_inn_blur_046_v1.jpg",
+    "latency_ms": 12.804,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "bad",
+    "quality_confidence": 0.998907208442688,
+    "reason": "poor_quality",
+    "status": "rejected",
+    "timestamp": "2026-11-28T18:20:02.628109+00:00"
+  },
+  {
+    "document_type": "INN",
+    "document_type_confidence": 0.9861023426055908,
+    "file": "good_inn_001_v1.jpg",
+    "latency_ms": 107.754,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "good",
+    "quality_confidence": 0.9445027709007263,
+    "reason": null,
+    "status": "accepted",
+    "timestamp": "2026-11-28T18:20:03.836229+00:00"
+  },
+  {
+    "document_type": "INN",
+    "document_type_confidence": 0.9861023426055908,
+    "file": "good_inn_002_v2.jpg",
+    "latency_ms": 107.604,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "good",
+    "quality_confidence": 0.9445027709007263,
+    "reason": null,
+    "status": "accepted",
+    "timestamp": "2026-11-28T18:20:04.825615+00:00"
+  },
+  {
+    "document_type": "INN",
+    "document_type_confidence": 0.987155556678772,
+    "file": "good_inn_003_v3.jpg",
+    "latency_ms": 456.578,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "good",
+    "quality_confidence": 0.9999034404754639,
+    "reason": null,
+    "status": "accepted",
+    "timestamp": "2026-11-28T18:20:05.774643+00:00"
+  },
+  {
+    "document_type": "INN",
+    "document_type_confidence": 0.9852551221847534,
+    "file": "good_inn_004_v1.jpg",
+    "latency_ms": 109.378,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "good",
+    "quality_confidence": 0.9374053478240967,
+    "reason": null,
+    "status": "accepted",
+    "timestamp": "2026-11-28T18:20:07.330984+00:00"
+  },
+  {
+    "document_type": "INN",
+    "document_type_confidence": 0.9853036403656006,
+    "file": "good_inn_005_v2.jpg",
+    "latency_ms": 488.042,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "good",
+    "quality_confidence": 0.9998345375061035,
+    "reason": null,
+    "status": "accepted",
+    "timestamp": "2026-11-28T18:20:08.245031+00:00"
+  },
+  {
+    "document_type": "INN",
+    "document_type_confidence": 0.9860661625862122,
+    "file": "good_inn_006_v3.jpg",
+    "latency_ms": 421.623,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "good",
+    "quality_confidence": 0.9998728036880493,
+    "reason": null,
+    "status": "accepted",
+    "timestamp": "2026-11-28T18:20:09.509889+00:00"
+  },
+  {
+    "document_type": "INN",
+    "document_type_confidence": 0.9568308591842651,
+    "file": "good_inn_007_v1.jpg",
+    "latency_ms": 145.027,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "good",
+    "quality_confidence": 0.9986370205879211,
+    "reason": null,
+    "status": "accepted",
+    "timestamp": "2026-11-28T18:20:10.688918+00:00"
+  },
+  {
+    "document_type": "INN",
+    "document_type_confidence": 0.9863731861114502,
+    "file": "good_inn_008_v2.jpg",
+    "latency_ms": 452.418,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "good",
+    "quality_confidence": 0.9997287392616272,
+    "reason": null,
+    "status": "accepted",
+    "timestamp": "2026-11-28T18:20:11.577905+00:00"
+  },
+  {
+    "document_type": "INN",
+    "document_type_confidence": 0.9850644469261169,
+    "file": "good_inn_009_v3.jpg",
+    "latency_ms": 35.708,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "good",
+    "quality_confidence": 0.9277248978614807,
+    "reason": null,
+    "status": "accepted",
+    "timestamp": "2026-11-28T18:20:12.907124+00:00"
+  },
+  {
+    "document_type": "INN",
+    "document_type_confidence": 0.984764039516449,
+    "file": "good_inn_010_v1.jpg",
+    "latency_ms": 59.423,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": "good",
+    "quality_confidence": 0.9393224716186523,
+    "reason": null,
+    "status": "accepted",
+    "timestamp": "2026-11-28T18:20:13.682349+00:00"
+  },
+  {
+    "document_type": null,
+    "document_type_confidence": null,
+    "file": "corrupt.png",
+    "latency_ms": 193.588,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": null,
+    "quality_confidence": null,
+    "reason": "unsupported_file",
+    "status": "error",
+    "timestamp": "2026-11-28T18:20:14.439761+00:00"
+  },
+  {
+    "document_type": null,
+    "document_type_confidence": null,
+    "file": "renamed.jpg",
+    "latency_ms": 0.705,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": null,
+    "quality_confidence": null,
+    "reason": "unsupported_file",
+    "status": "error",
+    "timestamp": "2026-11-28T18:20:15.419710+00:00"
+  },
+  {
+    "document_type": null,
+    "document_type_confidence": null,
+    "file": "notes.txt",
+    "latency_ms": 0,
+    "model_versions": {
+      "doctype": "mobilenetv2-document-types-v1-rotation-retry",
+      "quality": "yolov8n-cls-lab06"
+    },
+    "quality": null,
+    "quality_confidence": null,
+    "reason": "unsupported_file",
+    "status": "error",
+    "timestamp": "2026-11-28T18:20:16.043338+00:00",
+    "error": "Use a JPG, PNG, WEBP, BMP, or TIFF image."
+  }
+]

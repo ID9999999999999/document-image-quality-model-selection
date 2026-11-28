@@ -23,3 +23,5 @@ Verified live release: 6bce8ac0eaae33c188954df6ceccab24dae416ff.
 Latency criterion verified. Do not claim perfect document classification or official submission.
 
 Orientation retry implemented as an experimental configurable inference policy. Three observed manual rotation corrections are recorded; policy tests replay their reported scores. New deployment and independent multi-class validation pending. Prior public benchmark remains evidence for single-view release only.
+
+Rotation release 2545ddea verified live; 22 tests passed. Public regression: quality 20/20, INN type 10/10, invalid 3/3, mean 135.77935 ms (<500 ms). Prior benchmark preserved separately. Independent multi-class validation, full secrets audit, threshold policy decision, video and final tag remain open.
