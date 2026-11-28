@@ -14,7 +14,7 @@ authentication system.
 | Quality | Lab06 YOLOv8n-cls | RGB image, resized by Ultralytics | `good` when its good-class probability is at least the configured threshold (0.50) |
 | Document type | MobileNetV2 transfer-learning classifier | RGB, 224 × 224 | Highest softmax score among INN, PASSPORT, and SNILS |
 
-Both checkpoints are loaded once at process startup. The document classifier
+The public Docker deployment exports both original checkpoints to FP32 OpenVINO IR and compiles/warm-ups both once at process startup. The document classifier
 reuses the MobileNetV2 base and dense projection from the Lab06 quality
 checkpoint, then replaces the binary output with a three-class softmax head.
 
@@ -35,7 +35,7 @@ On the available CPU environment, warmed end-to-end pipeline latency averaged
 54.75 ms over 20 test images (median 54.79 ms, maximum 63.73 ms). This includes
 image opening, the YOLO quality prediction and MobileNetV2 prediction. The
 test environment was Python 3.12 with CPU-only PyTorch 2.6.0; actual hosting
-hardware may differ. Re-run `python benchmark_cpu.py` on the deployment host.
+hardware may differ. This is a historical benchmark, not a measurement of the optimized Render service.
 The assignment limit is 500 ms mean over 20 samples.
 
 ## Data and limitations
@@ -58,3 +58,22 @@ document is authentic, current, or belongs to the person who submitted it.
 - `models/labels.json`: classifier output order.
 
 The package contains no Telegram token and no personal document images.
+
+## Optimized public deployment — observed 28 November 2026 UTC
+
+URL: https://docucheck-dbev.onrender.com/
+Release: cbea469768be8df462fc609ce300400d27a5d3fe
+
+| Measurement | Observed value |
+|---|---:|
+| Export parity, quality | 7/7 deterministic synthetic inputs |
+| Export parity, document type | 7/7 deterministic synthetic inputs |
+| Build pytest | 15 passed |
+| Runtime smoke, build host | 7.515 ms |
+| Live request A (accepted) | 262.655 ms |
+| Live request B (accepted) | 38.796 ms |
+| Live request B, process RSS | 168372 KiB |
+
+Live timings are server pipeline time, not network or cold-start time. Two observations cannot establish the required 20-sample mean or a population latency distribution. The parity inputs are not a held-out accuracy dataset. No INT8 quantization was applied. Original checkpoint metrics are unchanged, and post-export held-out accuracy has not been independently measured.
+
+The deployed P(good) threshold is 0.50. Bonus 5B's candidate 0.10 is a threshold on P(bad), not P(good); its adoption is pending an explicit policy decision.

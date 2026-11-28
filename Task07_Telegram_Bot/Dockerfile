@@ -22,4 +22,6 @@ COPY config.openvino.yaml ./config.yaml
 COPY static ./static
 COPY templates ./templates
 RUN PIPELINE_CONFIG=config.yaml python -c "from webapp import app; import io; from PIL import Image; c=app.test_client(); assert c.get('/health').status_code == 200; b=io.BytesIO(); Image.new('RGB',(224,224),'white').save(b,format='PNG'); b.seek(0); r=c.post('/api/analyze',data={'file':(b,'smoke.png')}); assert r.status_code==200 and r.json['status'] in ('accepted','rejected'),r.json; print('RUNTIME_SMOKE_OK',r.json['latency_ms'])"
+COPY verify_release.py ./
+RUN python verify_release.py --output /tmp/openvino_verification
 CMD ["sh", "web_entrypoint.sh"]

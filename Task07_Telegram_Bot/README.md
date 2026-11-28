@@ -1,46 +1,50 @@
-# DocuCheck — Task 7 document classifier
+# DocuCheck — Final Task
 
-DocuCheck provides a responsive website and a Telegram bot for the same image-analysis pipeline. Each image goes through the quality gate first; the document-type classifier runs only when the image passes the configured quality threshold.
+Public website: https://docucheck-dbev.onrender.com/
 
-## Website
+## Architecture
 
-The website lets a user choose or drop one image, preview it, and receive a quality decision, estimated document type, confidence scores, and processing time. It supports INN, Passport, and SNILS images.
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python webapp.py
+```mermaid
+flowchart TD
+    A[Image upload] --> B[Validation and RGB preprocessing]
+    B --> C[YOLOv8n quality classifier]
+    C --> D{Quality gate}
+    D -->|Rejected| E[JSON: rejected]
+    D -->|Accepted| F[MobileNetV2 document classifier]
+    F --> G[JSON: accepted with document type]
+    B -->|Invalid image| H[JSON: error]
 ```
 
-Open `http://127.0.0.1:10000`. Uploaded bytes are analyzed in memory and are not written to a permanent upload directory. The result is an estimate; it does not verify document authenticity or identity.
+The two original checkpoints are converted to FP32 OpenVINO IR at Docker build time. The runtime has neither PyTorch nor TensorFlow. Both CPU models are compiled and warmed once at process startup; the public website sends one synchronous analysis request. The original weights and training code are retained for reproducibility.
 
-## Pipeline and models
+## Run locally (same optimized runtime)
 
-- `pipeline.py`: model loading, image validation, quality gate, and structured JSON results.
-- `webapp.py`: Flask website routes and image-analysis API.
-- `templates/index.html` and `static/`: responsive upload, preview, loading, error, and result states.
-- `bot.py`: optional Telegram `/start`, upload, and response handlers.
-- `models/quality_best.pt`: Lab06 YOLOv8n-cls quality checkpoint.
-- `models/document_type.keras`: three-class MobileNetV2 document classifier.
-- `config.yaml`: model paths, labels, threshold, upload size, and model versions.
+From `Task07_Telegram_Bot`:
 
-The quality gate runs first. It prevents document-type prediction when the photo is below the threshold. Both models load once on the first analysis request.
+```bash
+docker build -t docucheck .
+docker run --rm -p 10000:10000 -e PORT=10000 docucheck
+```
 
-The document-type classifier was initialized from the saved Lab06 MobileNetV2 checkpoint and fine-tuned for INN, Passport, and SNILS. Its class order is `INN`, `PASSPORT`, `SNILS`.
+Open http://localhost:10000. To run the original checkpoints for comparison, install requirements.txt and run python webapp.py (this legacy development path loads models on first request).
 
-## Optional Telegram bot
+## Redeploy
 
-Set `TELEGRAM_BOT_TOKEN` as an environment secret, then run `python bot.py`. The default `BOT_MODE=polling` starts one polling process. `BOT_MODE=webhook` requires `TELEGRAM_WEBHOOK_SECRET` and a public HTTPS host. Never commit or paste these secrets into GitHub or chat.
+In Render choose a Docker web service, repository branch `task07-telegram-inference`, root directory `Task07_Telegram_Bot`, free plan and health check `/health`. The Dockerfile runs conversion parity, pytest and an actual runtime smoke test before publishing. The container copies config.openvino.yaml to config.yaml to support the existing Render environment override. No secrets are required by the website.
 
-## Verification and limits
+## Verification
 
-Run `pytest -q` to execute the unit tests and `python benchmark_cpu.py` to run the CPU timing check. The document-type model scored 100% on 45 held-out images (15 per class); this small synthetic test does not establish real-world performance. The quality checkpoint was also trained on synthetic document photos. See `MODEL_CARD.md` for details.
+- Original CPU benchmark: 20 samples, 54.7504 ms mean (different environment and runtime).
+- Deployed OpenVINO release cbea469: 15 pytest tests passed; seven deterministic parity inputs per model; runtime smoke passed.
+- Two observed live accepted requests: 262.655 and 38.796 ms of pipeline processing, not network time. A 20-image live benchmark is still required for the optimized host.
+- `verify_release.py` runs the real optimized model pipeline on 20 generated synthetic fixtures plus two invalid-file cases, writes structured batch predictions and reports timing. For a meaningful held-out test, supply 20+ source-independent document photos using --samples. See MODEL_CARD.md and DELIVERY_STATUS.md.
 
-## Deployment
+The website is the selected public interface. Telegram is optional and is not required for submission. Results are model predictions, not authentication. Use synthetic or authorized non-sensitive samples. Free Render may sleep when idle.
 
-The Docker image starts the DocuCheck website, with `/health` for host checks and `/api/analyze` for image uploads. The Render Free Web Service configuration has 512 MB RAM and may sleep when idle. Because the pipeline loads TensorFlow and PyTorch models, the free instance may run out of memory; successful deployment and a real image test are required to confirm it works. Include both model checkpoints and exclude training images.
+## Configuration
 
-## Optimized Render deployment
+The original reference threshold remains 0.50 on P(good). Bonus 5B's exploratory threshold 0.10 was measured on P(bad), equivalent to a P(good) threshold of approximately 0.90 with the appropriate boundary convention. It has not been adopted in deployment; confirm the instructor's requirement before changing the quality policy.
 
-The Docker build converts the original two checkpoints to OpenVINO FP32 IR, checks preprocessing and output parity on deterministic synthetic inputs, and runs the existing tests. The final image contains only the OpenVINO runtime and the two exported models. A single CPU thread and stream, startup warm-up and synchronous website responses remove framework imports and polling from the request path. Synthetic parity is not held-out accuracy validation; INT8 requires independent representative calibration and validation data. No target-host speedup is claimed until measured.
+## Optional bot
+
+The legacy polling interface reads TELEGRAM_BOT_TOKEN only from an environment variable. Do not commit credentials.
