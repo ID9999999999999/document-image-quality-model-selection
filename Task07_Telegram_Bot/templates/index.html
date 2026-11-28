@@ -3,19 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4f2eb">
+  <meta name="theme-color" content="#ffffff">
   <meta name="description" content="DocuCheck — анализ изображения документа.">
   <title>DocuCheck</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="/" aria-label="DocuCheck">D<span>.</span>C</a>
     <button class="language-button" type="button" id="language-toggle" aria-label="Switch language to English">EN</button>
   </header>
 
   <main class="prototype">
-    <h1 data-i18n-html="heroTitle">Документ.<br><span>Скан.</span></h1>
+    <h1 data-i18n="heroTitle">Документ</h1>
 
     <form id="upload-form">
       <label class="dropzone" id="dropzone" for="file-input" tabindex="0">
@@ -52,7 +51,6 @@
         <p class="disclaimer" data-i18n="disclaimer">Оценка модели, не проверка подлинности.</p>
       </div>
     </section>
-    <span class="prototype-mark" aria-hidden="true">◼</span>
   </main>
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </body>
