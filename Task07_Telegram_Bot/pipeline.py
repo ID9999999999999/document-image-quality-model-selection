@@ -3,16 +3,23 @@
 from __future__ import annotations
 
 import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any, Callable
 
 import yaml
 from PIL import Image, UnidentifiedImageError
 
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
 DOCUMENT_CLASSES = {"INN", "PASSPORT", "SNILS"}
+_INFERENCE_LOCK = threading.Lock()
 
 
 class PipelineError(RuntimeError):
@@ -24,11 +31,12 @@ def _version_for(path: str) -> str:
 
 
 class DocumentPipeline:
-    """Loads both models once and returns one structured result per image.
+    """Runs quality-gated document classification with isolated model runtimes.
 
     ``quality_model`` and ``doctype_model`` are injectable for unit tests. The
-    quality model follows the Ultralytics classification API; the document
-    model is a Keras softmax classifier whose output order is in config.yaml.
+    In production, each model runs in a short-lived subprocess. This prevents
+    TensorFlow and PyTorch from occupying memory at the same time on small
+    hosts. Injected models/predictors remain available for tests.
     """
 
     def __init__(
@@ -64,9 +72,20 @@ class DocumentPipeline:
         self.doctype_predictor = doctype_predictor
         self.quality_model = quality_model
         self.doctype_model = doctype_model
+        self._isolated_runtimes = all((
+            quality_model is None, doctype_model is None,
+            quality_predictor is None, doctype_predictor is None,
+        ))
         self.model_load_error: str | None = None
 
-        if self.quality_predictor is None and self.quality_model is None:
+        if self._isolated_runtimes:
+            for label, model_path in (("Quality", self.quality_model_path),
+                                      ("Document-type", self.doctype_model_path)):
+                if not model_path.is_file():
+                    self.model_load_error = f"{label} model is missing: {model_path}"
+                    break
+
+        if not self._isolated_runtimes and self.quality_predictor is None and self.quality_model is None:
             if not self.quality_model_path.is_file():
                 self.model_load_error = f"Quality model is missing: {self.quality_model_path}"
             else:
@@ -76,7 +95,7 @@ class DocumentPipeline:
                 except Exception as exc:
                     self.model_load_error = f"Could not load quality model: {exc}"
 
-        if self.doctype_predictor is None and self.doctype_model is None:
+        if not self._isolated_runtimes and self.doctype_predictor is None and self.doctype_model is None:
             if not self.doctype_model_path.is_file():
                 self.model_load_error = self.model_load_error or (
                     f"Document-type model is missing: {self.doctype_model_path}"
@@ -185,6 +204,9 @@ class DocumentPipeline:
             raise UnidentifiedImageError(str(exc)) from exc
 
     def _predict_quality(self, image: Image.Image) -> tuple[float, float]:
+        if self._isolated_runtimes:
+            payload = self._run_worker("quality", image)
+            return self._probability(payload["p_good"]), self._probability(payload["confidence"])
         if self.quality_predictor is not None:
             p_good, confidence = self.quality_predictor(image)
             return self._probability(p_good), self._probability(confidence)
@@ -204,6 +226,9 @@ class DocumentPipeline:
     def _predict_doctype(self, image: Image.Image) -> tuple[str, float]:
         if self.doctype_predictor is not None:
             label, confidence = self.doctype_predictor(image)
+        elif self._isolated_runtimes:
+            payload = self._run_worker("doctype", image)
+            label, confidence = payload["label"], payload["confidence"]
         else:
             import numpy as np
             size = int(self.config.get("image_size", 224))
@@ -218,6 +243,47 @@ class DocumentPipeline:
         if label not in DOCUMENT_CLASSES:
             raise PipelineError(f"Unsupported document class returned: {label}")
         return label, self._probability(confidence)
+
+    def _run_worker(self, task: str, image: Image.Image) -> dict[str, Any]:
+        """Run one framework at a time and release its memory on process exit."""
+        worker = Path(__file__).with_name("inference_worker.py")
+        if not worker.is_file():
+            raise PipelineError(f"Inference worker is missing: {worker}")
+        model_path = self.quality_model_path if task == "quality" else self.doctype_model_path
+        size = int(self.config.get("image_size", 224))
+        with tempfile.NamedTemporaryFile(suffix=".png") as image_file:
+            image.save(image_file, format="PNG")
+            image_file.flush()
+            env = os.environ.copy()
+            env.update({
+                "CUDA_VISIBLE_DEVICES": "-1",
+                "OMP_NUM_THREADS": "1",
+                "TF_NUM_INTRAOP_THREADS": "1",
+                "TF_NUM_INTEROP_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1",
+                "NUMEXPR_MAX_THREADS": "1",
+            })
+            with _INFERENCE_LOCK:
+                try:
+                    completed = subprocess.run(
+                        [sys.executable, str(worker), task, str(model_path), image_file.name,
+                         str(size), json.dumps(self.doctype_labels)],
+                        check=False, capture_output=True, text=True, timeout=105, env=env,
+                    )
+                except subprocess.TimeoutExpired as exc:
+                    raise PipelineError(f"{task} model timed out") from exc
+        lines = completed.stdout.strip().splitlines()
+        if completed.returncode != 0 or not lines:
+            detail = (completed.stderr or completed.stdout).strip().splitlines()
+            message = detail[-1][-500:] if detail else "worker returned no output"
+            raise PipelineError(f"{task} model failed: {message}")
+        try:
+            payload = json.loads(lines[-1])
+        except json.JSONDecodeError as exc:
+            raise PipelineError(f"{task} model returned invalid output") from exc
+        if "error" in payload:
+            raise PipelineError(str(payload["error"]))
+        return payload
 
     @staticmethod
     def _probability(value: Any) -> float:
