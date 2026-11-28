@@ -67,3 +67,15 @@ def test_upload_rejects_unsupported_extension_before_inference():
     )
     assert response.status_code == 400
     assert pipeline.seen is None
+
+
+def test_early_upload_errors_preserve_full_contract():
+    client = create_app(pipeline=FakePipeline(), eager=True).test_client()
+    for payload in ({}, {"file": (io.BytesIO(b"text"), "notes.txt")}, {"file": (io.BytesIO(b""), "empty.png")}):
+        response = client.post("/api/analyze", data=payload, content_type="multipart/form-data")
+        assert response.status_code == 400
+        result = response.json
+        assert {"file", "status", "quality", "quality_confidence", "document_type", "document_type_confidence", "reason", "model_versions", "latency_ms", "timestamp"} <= result.keys()
+        assert result["status"] == "error"
+        assert result["reason"] == "unsupported_file"
+        assert result["document_type"] is None

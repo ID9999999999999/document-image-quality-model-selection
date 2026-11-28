@@ -77,3 +77,7 @@ Release: cbea469768be8df462fc609ce300400d27a5d3fe
 Live timings are server pipeline time, not network or cold-start time. Two observations cannot establish the required 20-sample mean or a population latency distribution. The parity inputs are not a held-out accuracy dataset. No INT8 quantization was applied. Original checkpoint metrics are unchanged, and post-export held-out accuracy has not been independently measured.
 
 The deployed P(good) threshold is 0.50. Bonus 5B's candidate 0.10 is a threshold on P(bad), not P(good); its adoption is pending an explicit policy decision.
+
+## Batch smoke verification (release 87aec02)
+
+Render build host: 20 generated fixtures, all rejected; mean 8.80605 ms, median 8.573 ms, max 10.658 ms. Two invalid files correctly returned error. See results/openvino_verification/. This measures the rejection path, not two-model accepted latency or accuracy. The separate forced two-stage diagnostic is explicitly not an end-to-end accepted prediction test.

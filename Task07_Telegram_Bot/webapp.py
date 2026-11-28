@@ -8,6 +8,8 @@ import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from datetime import datetime, timezone
+import yaml
 from typing import Any
 
 from flask import Flask, jsonify, render_template, request
@@ -41,6 +43,24 @@ def create_app(pipeline: Any | None = None, *, eager: bool = False) -> Flask:
             app.extensions["document_pipeline"] = current
         return current
 
+    def error_response(message: str, reason: str, code: int, filename: str = ""):
+        current = app.extensions.get("document_pipeline")
+        versions = getattr(current, "model_versions", None)
+        if not versions:
+            try:
+                cfg = yaml.safe_load(Path(os.getenv("PIPELINE_CONFIG", "config.yaml")).read_text()) or {}
+                versions = cfg.get("model_versions", {})
+            except (OSError, yaml.YAMLError):
+                versions = {}
+        payload = {"file": filename, "status": "error", "quality": None,
+                   "quality_confidence": None, "document_type": None,
+                   "document_type_confidence": None, "reason": reason,
+                   "model_versions": {"quality": versions.get("quality", "unknown"),
+                                      "doctype": versions.get("doctype", "unknown")},
+                   "latency_ms": 0.0, "timestamp": datetime.now(timezone.utc).isoformat(),
+                   "error": message}
+        return jsonify(payload), code
+
     def run_analysis(image_bytes: bytes, filename: str, queued_at: float) -> dict[str, Any]:
         started = time.perf_counter()
         pipeline_instance = get_pipeline()
@@ -69,18 +89,18 @@ def create_app(pipeline: Any | None = None, *, eager: bool = False) -> Flask:
     def analyze():
         upload = request.files.get("file")
         if upload is None or not upload.filename:
-            return jsonify({"error": "Choose an image first."}), 400
+            return error_response("Choose an image first.", "unsupported_file", 400)
 
         filename = secure_filename(Path(upload.filename).name)
         if Path(filename).suffix.lower() not in ALLOWED_EXTENSIONS:
-            return jsonify({"error": "Use a JPG, PNG, WEBP, BMP, or TIFF image."}), 400
+            return error_response("Use a JPG, PNG, WEBP, BMP, or TIFF image.", "unsupported_file", 400, filename)
 
         limit = app.config["MAX_UPLOAD_BYTES"]
         image_bytes = upload.stream.read(limit + 1)
         if not image_bytes:
-            return jsonify({"error": "The selected file is empty."}), 400
+            return error_response("The selected file is empty.", "unsupported_file", 400, filename)
         if len(image_bytes) > limit:
-            return jsonify({"error": f"The image is larger than the {limit // 1_000_000} MB limit."}), 413
+            return error_response(f"The image is larger than the {limit // 1_000_000} MB limit.", "unsupported_file", 413, filename)
 
         try:
             job_id = uuid.uuid4().hex
@@ -101,10 +121,10 @@ def create_app(pipeline: Any | None = None, *, eager: bool = False) -> Flask:
             return jsonify({"job_id": job_id, "status": "processing"}), 202
         except PipelineError:
             app.logger.exception("Pipeline setup failed")
-            return jsonify({"error": "The analysis engine could not start."}), 503
+            return error_response("The analysis engine could not start.", "processing_error", 503, filename)
         except Exception:
             app.logger.exception("Could not queue image analysis")
-            return jsonify({"error": "Analysis could not be started. Please try again."}), 500
+            return error_response("Analysis could not be started. Please try again.", "processing_error", 500, filename)
 
     @app.get("/api/analyze/<job_id>")
     def analysis_status(job_id: str):
@@ -112,7 +132,7 @@ def create_app(pipeline: Any | None = None, *, eager: bool = False) -> Flask:
         with app.extensions["analysis_jobs_lock"]:
             job = jobs.get(job_id)
         if job is None:
-            return jsonify({"error": "This analysis is no longer available. Please upload the image again."}), 404
+            return error_response("This analysis is no longer available. Please upload the image again.", "processing_error", 404)
 
         _created_at, future = job
         if not future.done():
@@ -121,12 +141,12 @@ def create_app(pipeline: Any | None = None, *, eager: bool = False) -> Flask:
             return jsonify(future.result()), 200
         except Exception:
             app.logger.exception("Image analysis failed for job %s", job_id)
-            return jsonify({"error": "Analysis failed. Please try another image."}), 500
+            return error_response("Analysis failed. Please try another image.", "processing_error", 500)
 
     @app.errorhandler(413)
     def too_large(_error):
         limit_mb = app.config["MAX_UPLOAD_BYTES"] // 1_000_000
-        return jsonify({"error": f"The image is larger than the {limit_mb} MB limit."}), 413
+        return error_response(f"The image is larger than the {limit_mb} MB limit.", "unsupported_file", 413)
 
     return app
 

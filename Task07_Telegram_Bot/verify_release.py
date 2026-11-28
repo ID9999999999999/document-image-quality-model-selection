@@ -3,6 +3,7 @@ import argparse
 import json
 import statistics
 import tempfile
+import time
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 from pipeline import DocumentPipeline, ALLOWED_EXTENSIONS
@@ -61,6 +62,15 @@ def main():
         for path in images[:3]:
             pipe.run(path)
         results = [pipe.run(path) for path in images]
+        # Diagnostic only: force both stages on every fixture, independently of the gate.
+        both = []
+        for path in images:
+            started = time.perf_counter()
+            image = pipe._open_image(path)
+            pipe._predict_quality(image)
+            pipe._predict_doctype(image)
+            both.append((time.perf_counter()-started)*1000)
+        print('BOTH_MODELS_DIAGNOSTIC', json.dumps({'n':len(both),'mean_ms':statistics.mean(both),'median_ms':statistics.median(both),'max_ms':max(both),'scope':'forced two-stage compute, not actual gate decisions'}),flush=True)
         for r in results:
             validate(r)
             assert r["status"] != "error", r

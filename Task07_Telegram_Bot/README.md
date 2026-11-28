@@ -48,3 +48,5 @@ The original reference threshold remains 0.50 on P(good). Bonus 5B's exploratory
 ## Optional bot
 
 The legacy polling interface reads TELEGRAM_BOT_TOKEN only from an environment variable. Do not commit credentials.
+
+Batch evidence: `results/openvino_verification/predictions.json` contains 22 real pipeline outputs from the Render build (20 rejected, two error). Mean 8.80605 ms applies only to rejected fixtures. To verify the public service on independent representative samples, run `python verify_public.py --samples /path/to/samples`. The script sends these files to the public endpoint; use only authorized non-sensitive images.

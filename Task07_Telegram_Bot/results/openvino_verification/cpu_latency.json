@@ -1,0 +1,18 @@
+{
+  "sample_kind": "generated synthetic smoke fixtures",
+  "n_valid": 20,
+  "n_invalid": 2,
+  "mean_latency_ms": 8.80605,
+  "median_latency_ms": 8.573,
+  "max_latency_ms": 10.658,
+  "budget_ms": 500,
+  "passed_latency": true,
+  "statuses": {
+    "accepted": 0,
+    "rejected": 20,
+    "error": 2
+  },
+  "release": "87aec02b06755d39c004a8ed76a178093af8553a",
+  "environment": "Render Docker build host, not live service CPU quota",
+  "scope": "all valid images rejected; quality-only latency"
+}
