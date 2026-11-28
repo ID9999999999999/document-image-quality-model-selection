@@ -11,7 +11,7 @@ authentication system.
 
 | Stage | Model | Input | Decision |
 |---|---|---|---|
-| Quality | Lab06 YOLOv8n-cls | RGB image, resized by Ultralytics | `good` when its good-class probability is at least the configured threshold (0.50) |
+| Quality | Lab06 YOLOv8n-cls | RGB image, resized by Ultralytics | `good` when P(good) > 0.90 under the final Bonus 5B policy |
 | Document type | MobileNetV2 transfer-learning classifier | RGB, 224 × 224 | Highest softmax score among INN, PASSPORT, and SNILS |
 
 The public Docker deployment exports both original checkpoints to FP32 OpenVINO IR and compiles/warm-ups both once at process startup. The document classifier
@@ -101,3 +101,7 @@ The original public INN good-image batch was cross-checked against input_metadat
 ## Live multiclass test-split verification
 
 User-run live rotation-release test on 28 November 2026 UTC: 30/30 accepted and correctly classified, 10 each INN/PASSPORT/SNILS; macro-F1 1.0; mean pipeline latency 145.44026666666667 ms, maximum 400.498 ms, mean HTTP 1431.5885 ms. All 30 distinct source IDs, split labels and augmentations were cross-checked against input_metadata/metadata.jsonl. The sample includes 10 right-angle/180-degree rotations, nine small rotations and 11 unrotated examples. Raw per-image results and summary are archived in results/multiclass_verification/. This is a fixed synthetic subset of the quality model's test split, all good-quality inputs. Independence from document-type training is not established; no real-world accuracy claim. Mixed-quality 20-image benchmark remains separate (135.77935 ms mean). No additional model changes are warranted on this sample.
+
+## Final R1.3 threshold policy
+
+The instructor requires the Bonus 5B chosen threshold when completed. The validation-only selected threshold is 0.10 on P(bad), equivalent for a binary softmax to accepting only when P(good) > 0.90 (equality rejects; finite-precision probabilities may affect numerical boundaries). Both configs record chosen_threshold: 0.10, threshold_positive_class: bad and quality_threshold: 0.90. The pipeline checks consistency. Quality confidence now denotes the probability of the reported quality class rather than always the argmax score, because the cost-sensitive gate can reject images even when good is the argmax. No retraining or test-based tuning. The prior 0.50 results are historical; a fresh live mixed-quality benchmark is required. The validation candidate is not a real-world calibrated threshold.

@@ -1,7 +1,9 @@
 quality_model: models/quality_best.pt
 doctype_model: models/document_type.keras
 doctype_labels: [INN, PASSPORT, SNILS]
-quality_threshold: 0.5
+quality_threshold: 0.90
+chosen_threshold: 0.10
+threshold_positive_class: bad
 image_size: 224
 max_upload_bytes: 10000000
 model_versions:

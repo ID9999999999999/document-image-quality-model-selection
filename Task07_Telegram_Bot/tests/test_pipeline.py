@@ -141,3 +141,22 @@ def test_keras_single_image_call_matches_predict():
         actual = np.asarray(model(batch, training=False))
         np.testing.assert_allclose(actual, expected, rtol=1e-5, atol=1e-6)
         assert np.argmax(actual) == np.argmax(expected)
+
+
+@pytest.mark.parametrize("p_good,status", [(0.899,"rejected"), (0.90,"rejected"), (0.901,"accepted")])
+def test_bonus_5b_threshold_boundary(tmp_path, p_good, status):
+    cfg = tmp_path / "config.yaml"
+    cfg.write_text("quality_threshold: 0.90\nchosen_threshold: 0.10\nthreshold_positive_class: bad\n")
+    calls = []
+    pipe = DocumentPipeline(cfg, quality_predictor=lambda _im: (p_good,p_good),
+                            doctype_predictor=lambda _im: calls.append(True) or ("INN",0.95))
+    result = pipe.run(image_bytes())
+    assert result["status"] == status
+    assert bool(calls) == (status == "accepted")
+    assert result["quality_confidence"] == pytest.approx(p_good if status == "accepted" else 1-p_good)
+
+def test_bonus_threshold_config_mismatch(tmp_path):
+    cfg = tmp_path / "config.yaml"
+    cfg.write_text("quality_threshold: 0.50\nchosen_threshold: 0.10\nthreshold_positive_class: bad\n")
+    with pytest.raises(Exception, match="quality_threshold must equal"):
+        DocumentPipeline(cfg, quality_predictor=lambda _im: (1,1))

@@ -79,6 +79,16 @@ class DocumentPipeline:
         self.threshold = float(self.config.get("quality_threshold", 0.5))
         if not 0.0 <= self.threshold <= 1.0:
             raise PipelineError("quality_threshold must be between 0 and 1")
+        # Bonus 5B defines the positive class as bad, with rejection at equality.
+        self.chosen_threshold = self.config.get("chosen_threshold")
+        if self.chosen_threshold is not None:
+            self.chosen_threshold = float(self.chosen_threshold)
+            if self.config.get("threshold_positive_class") != "bad":
+                raise PipelineError("chosen_threshold requires threshold_positive_class: bad")
+            if not 0.0 <= self.chosen_threshold <= 1.0:
+                raise PipelineError("chosen_threshold must be between 0 and 1")
+            if abs(self.threshold - (1.0 - self.chosen_threshold)) > 1e-9:
+                raise PipelineError("quality_threshold must equal 1 - chosen_threshold")
         self.max_upload_bytes = int(self.config.get("max_upload_bytes", 10_000_000))
         self.model_versions = self.config.get("model_versions", {})
         self.doctype_labels = [str(x).upper() for x in self.config.get(
@@ -181,9 +191,13 @@ class DocumentPipeline:
         try:
             with _profile("quality_inference"):
                 p_good, quality_confidence = self._predict_quality(image)
-            result["quality"] = "good" if p_good >= self.threshold else "bad"
-            result["quality_confidence"] = quality_confidence
-            if p_good < self.threshold:
+            # For the binary softmax P(bad) = 1 - P(good).
+            # Bonus policy rejects P(bad) >= chosen_threshold, so equality rejects.
+            accepted = (p_good > self.threshold if self.chosen_threshold is not None
+                        else p_good >= self.threshold)
+            result["quality"] = "good" if accepted else "bad"
+            result["quality_confidence"] = (p_good if accepted else 1.0 - p_good)
+            if not accepted:
                 result.update(status="rejected", reason="poor_quality")
                 return self._finish(result, started)
 
