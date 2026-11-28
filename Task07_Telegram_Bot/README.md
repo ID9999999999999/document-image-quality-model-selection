@@ -40,3 +40,7 @@ Run `pytest -q` to execute the unit tests and `python benchmark_cpu.py` to run t
 ## Deployment
 
 The Docker image starts the DocuCheck website, with `/health` for host checks and `/api/analyze` for image uploads. The Render Free Web Service configuration has 512 MB RAM and may sleep when idle. Because the pipeline loads TensorFlow and PyTorch models, the free instance may run out of memory; successful deployment and a real image test are required to confirm it works. Include both model checkpoints and exclude training images.
+
+## Optimized Render deployment
+
+The Docker build converts the original two checkpoints to OpenVINO FP32 IR, checks preprocessing and output parity on deterministic synthetic inputs, and runs the existing tests. The final image contains only the OpenVINO runtime and the two exported models. A single CPU thread and stream, startup warm-up and synchronous website responses remove framework imports and polling from the request path. Synthetic parity is not held-out accuracy validation; INT8 requires independent representative calibration and validation data. No target-host speedup is claimed until measured.

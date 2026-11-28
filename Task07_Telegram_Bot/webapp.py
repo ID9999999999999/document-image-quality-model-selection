@@ -16,13 +16,17 @@ from werkzeug.utils import secure_filename
 from pipeline import ALLOWED_EXTENSIONS, DocumentPipeline, PipelineError
 
 
-def create_app(pipeline: Any | None = None) -> Flask:
+def create_app(pipeline: Any | None = None, *, eager: bool = False) -> Flask:
     app = Flask(__name__)
     app.logger.setLevel("INFO")
     upload_limit = int(os.getenv("MAX_UPLOAD_BYTES", "10000000"))
     app.config["MAX_UPLOAD_BYTES"] = upload_limit
     # Permit multipart headers and boundaries in addition to the image bytes.
     app.config["MAX_CONTENT_LENGTH"] = upload_limit + 64 * 1024
+    if eager and pipeline is None:
+        pipeline = DocumentPipeline(os.getenv("PIPELINE_CONFIG", "config.yaml"))
+        if pipeline.model_load_error:
+            raise PipelineError(pipeline.model_load_error)
     app.extensions["document_pipeline"] = pipeline
     app.extensions["analysis_executor"] = ThreadPoolExecutor(
         max_workers=1, thread_name_prefix="document-analysis"
@@ -83,6 +87,8 @@ def create_app(pipeline: Any | None = None) -> Flask:
             future = app.extensions["analysis_executor"].submit(
                 run_analysis, image_bytes, filename, time.perf_counter()
             )
+            if eager:
+                return jsonify(future.result(timeout=110)), 200
             jobs = app.extensions["analysis_jobs"]
             lock = app.extensions["analysis_jobs_lock"]
             now = time.monotonic()
@@ -125,7 +131,7 @@ def create_app(pipeline: Any | None = None) -> Flask:
     return app
 
 
-app = create_app()
+app = create_app(eager=os.getenv("DOCUCHECK_EAGER") == "1")
 
 
 if __name__ == "__main__":

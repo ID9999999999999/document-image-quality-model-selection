@@ -97,6 +97,23 @@ class DocumentPipeline:
         self._isolated_runtimes = False
         self.model_load_error: str | None = None
 
+        if self.config.get("runtime") == "openvino" and self.quality_predictor is None and self.doctype_predictor is None and self.quality_model is None and self.doctype_model is None:
+            for model_path in (self.quality_model_path, self.doctype_model_path):
+                if not model_path.is_file():
+                    self.model_load_error = f"Model is missing: {model_path}"
+                    return
+            try:
+                from runtime_openvino import OpenVINOModels
+                with _profile("openvino_startup"):
+                    self._optimized = OpenVINOModels(
+                        self.quality_model_path, self.doctype_model_path,
+                        self.doctype_labels, int(self.config.get("image_size", 224)))
+                self.quality_predictor = self._optimized.predict_quality
+                self.doctype_predictor = self._optimized.predict_doctype
+            except Exception as exc:
+                self.model_load_error = f"Could not load OpenVINO models: {exc}"
+            return
+
         if self._isolated_runtimes:
             for label, model_path in (("Quality", self.quality_model_path),
                                       ("Document-type", self.doctype_model_path)):
