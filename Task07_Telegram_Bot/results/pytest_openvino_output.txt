@@ -1,5 +1,0 @@
-Render build bld-dc5gvle1egvs73btklhg (28 November 2026 UTC)
-#12 5.262 EXPORT_PARITY_OK quality.xml n=7 synthetic inputs
-#12 15.77 EXPORT_PARITY_OK doctype.xml n=7 synthetic inputs
-#13 6.277 15 passed in 5.45s
-#21 0.918 RUNTIME_SMOKE_OK 7.515
